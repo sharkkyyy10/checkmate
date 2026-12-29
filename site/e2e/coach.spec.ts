@@ -77,11 +77,9 @@ test("every sample renders without errors, and the full page is accessible", asy
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(e.message));
   await page.goto("/");
-  const ids = await page
-    .getByLabel("Sample conversation")
-    .locator("option")
-    .evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value));
-  expect(ids).toHaveLength(12);
+  const options = page.getByLabel("Sample conversation").locator("option");
+  await expect(options).toHaveCount(12);
+  const ids = await options.evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value));
   for (const id of ids) {
     await page.getByLabel("Sample conversation").selectOption(id);
     await expect(page.locator(".bubble").first()).toBeVisible();

@@ -35,6 +35,7 @@
       </a>
       <nav aria-label="Main">
         <a href="/#main">Coach</a>
+        <a href="/deal">Deal room</a>
         <a href="/#how">How it works</a>
         <a href="https://github.com/sharkkyyy10/checkmate">Source</a>
       </nav>
@@ -83,11 +84,39 @@
           <li>If someone frightens or controls you, a better sentence is not the answer. Talk to a person or a local helpline.</li>
         </ul>
       </section>
+      <section id="prior" class="about" aria-labelledby="prior-title">
+        <h2 id="prior-title">What it builds on</h2>
+        <div class="stack">
+          <p>None of the techniques here are new. What Checkmate adds is the combination, in a form anyone can use for an everyday dispute.</p>
+          <ul>
+            <li>
+              The deal room builds on classical Diffie-Hellman private set intersection, as used by
+              <a href="https://dblp.uni-trier.de/rec/conf/sigecom/HubermanFH99.html">Huberman, Franklin and Hogg (1999)</a>,
+              over the <a href="https://www.rfc-editor.org/rfc/rfc9496">ristretto255 group</a>.
+            </li>
+            <li>
+              It also builds on academic work on private negotiation over several issues, such as
+              <a href="https://dblp.uni-trier.de/rec/journals/jifs/FujitaIK10.html">Fujita, Ito and Klein (2010)</a> and its
+              follow-ups.
+            </li>
+            <li>
+              <a href="https://github.com/cursive-team">Cursive</a> built private-overlap demos for consumers before this,
+              including one for salaries.
+            </li>
+          </ul>
+        </div>
+      </section>
       <section id="privacy" class="about" aria-labelledby="privacy-title">
         <h2 id="privacy-title">Privacy</h2>
         <ul>
           <li>Conversations and images stay on this device. The page's security policy only allows connections to this site.</li>
-          <li>Nothing is saved: closing the tab forgets the conversation. There are no accounts, cookies or analytics.</li>
+          <li>Closing the tab forgets the conversation. There are no accounts, cookies or analytics.</li>
+          <li>
+            The <a href="/deal">deal room</a> sends encrypted messages through this site's relay, which can't read them and
+            deletes them after 48 hours. The key is in the part of the link that browsers don't send. Your half of a deal
+            stays in this browser until the deal expires or you delete it. To limit abuse, the relay keeps a hashed network
+            address and counts how many deals it opens. It clears these counts from past days whenever someone opens a deal.
+          </li>
           <li>
             If you connect your own endpoint, your draft and your last three messages go there when you press Rephrase. Its
             address and key stay in this browser until you press “Forget key”.

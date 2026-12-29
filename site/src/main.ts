@@ -137,8 +137,16 @@ async function coach(root: HTMLElement): Promise<void> {
   );
 }
 
+async function start(root: HTMLElement): Promise<void> {
+  if (!location.pathname.startsWith("/deal")) return coach(root);
+  document.title = "Checkmate deal room: agree without showing your limits";
+  for (const section of document.querySelectorAll<HTMLElement>("#how, #limits")) section.hidden = true;
+  const { dealRoom } = await import("./ui/deal/room.ts");
+  dealRoom(root);
+}
+
 const root = document.querySelector<HTMLElement>("#coach");
 if (root)
-  coach(root).catch((error: Error) => {
+  start(root).catch((error: Error) => {
     root.append(h("p", { class: "alert" }, `Checkmate could not start: ${error.message}`));
   });

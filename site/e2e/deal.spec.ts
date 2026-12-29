@@ -1,0 +1,105 @@
+import AxeBuilder from "@axe-core/playwright";
+import { type Browser, expect, type Page, test } from "@playwright/test";
+
+/** Opens a page in its own context and records everything it sends. */
+async function person(browser: Browser) {
+  const page = await (await browser.newContext()).newPage();
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(`${r.url()} ${JSON.stringify(r.headers())} ${r.postData() ?? ""}`));
+  return { page, sent };
+}
+
+async function tick(page: Page, ...values: string[]) {
+  for (const value of values) await page.getByRole("checkbox", { name: value, exact: true }).check();
+}
+
+/** Opens the example deal and returns its link. */
+async function openDeal(page: Page, ...values: string[]): Promise<string> {
+  await page.goto("/deal");
+  await page.getByRole("button", { name: "Choose what you would accept" }).click();
+  await tick(page, ...values);
+  await page.getByRole("button", { name: "Seal and get a link" }).click();
+  return page.getByLabel("Deal link").inputValue();
+}
+
+async function answer(page: Page, link: string, ...values: string[]) {
+  await page.goto(link);
+  await tick(page, ...values);
+  await page.getByRole("button", { name: "Seal and answer" }).click();
+}
+
+test("two people reach a deal, and the relay never sees a choice", async ({ browser }) => {
+  const a = await person(browser);
+  const b = await person(browser);
+  const link = await openDeal(a.page, "€700", "€800", "€900", "31 January", "shared", "landlord pays");
+  await answer(b.page, link, "€600", "€700", "€800", "31 January", "15 February", "shared");
+
+  for (const { page } of [a, b]) {
+    await expect(page.getByRole("heading", { name: "You have a deal to propose" })).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(page.locator(".terms")).toContainText("€700");
+    await expect(page.locator(".terms")).toContainText("31 January");
+    await expect(page.locator(".terms")).toContainText("shared");
+    await expect(page.getByText("Everything you both accept (2)")).toBeVisible();
+  }
+
+  const key = new URLSearchParams(new URL(link).hash.slice(1)).get("k") as string;
+  expect(key).toHaveLength(43);
+  const wire = [...a.sent, ...b.sent];
+  const posts = wire.filter((r) => r.includes('{"blob"'));
+  expect(posts).toHaveLength(3);
+  for (const request of wire) expect(request).not.toContain(key);
+  for (const post of posts) {
+    const blob = JSON.parse(post.slice(post.indexOf('{"blob"'))).blob as string;
+    const text = post + Buffer.from(blob, "base64url").toString("latin1");
+    expect(text).not.toMatch(/\d\d\.\d\d\.\d\d/);
+    for (const word of ["Deposit", "700", "shared", "January"]) expect(text).not.toContain(word);
+  }
+
+  // The result survives a reload, and a third person can't take part.
+  await b.page.reload();
+  await expect(b.page.locator(".terms")).toContainText("€700");
+  const c = await person(browser);
+  await c.page.goto(link);
+  await expect(c.page.getByRole("alert")).toContainText("already has an answer");
+});
+
+test("no overlap says nothing else, and deleting removes the deal for both", async ({ browser }) => {
+  const a = await person(browser);
+  const b = await person(browser);
+  const link = await openDeal(a.page, "€1200", "31 January", "shared");
+  await answer(b.page, link, "€100", "31 January", "shared");
+  for (const { page } of [a, b])
+    await expect(page.getByRole("heading", { name: "No overlap" })).toBeVisible({ timeout: 20_000 });
+  b.page.on("dialog", (dialog) => dialog.accept());
+  await b.page.getByRole("button", { name: "Delete this deal" }).click();
+  await expect(b.page.getByRole("heading", { name: "Deal deleted" })).toBeVisible();
+  await a.page.reload();
+  await expect(a.page.getByRole("alert")).toContainText("doesn't exist any more");
+});
+
+test("the 40% limit is enforced, and a damaged link is refused", async ({ page, browser }) => {
+  const link = await openDeal(page, "€700", "31 January", "shared");
+  const other = await person(browser);
+  await other.page.goto(`${link.slice(0, -4)}AAAA`);
+  await expect(other.page.getByRole("alert")).toContainText("not opened");
+  await other.page.goto("/deal");
+  await other.page.getByRole("button", { name: "Choose what you would accept" }).click();
+  for (const box of await other.page.getByRole("checkbox").all()) await box.check();
+  await expect(other.page.getByText("That is 108 packages. The limit is 43")).toBeVisible();
+  await expect(other.page.getByRole("button", { name: "Seal and get a link" })).toBeDisabled();
+});
+
+test("the deal room has no serious accessibility violations", async ({ page }) => {
+  await page.goto("/deal");
+  const serious = async () =>
+    (await new AxeBuilder({ page }).analyze()).violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+  expect(await serious()).toEqual([]);
+  await page.getByRole("button", { name: "Choose what you would accept" }).click();
+  await expect(page.getByRole("heading", { name: "What would you accept?" })).toBeFocused();
+  await page.getByRole("button", { name: "Add a trade-off" }).click();
+  expect(await serious()).toEqual([]);
+});

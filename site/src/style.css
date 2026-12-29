@@ -191,7 +191,8 @@ main {
 .mark svg {
   border: 1px solid var(--ink);
 }
-main:focus {
+main:focus,
+h2:focus {
   outline: none;
 }
 .foot {
@@ -560,6 +561,79 @@ blockquote {
   background: var(--ink);
 }
 
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+  font-size: var(--t0);
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.check {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+.check:has(:checked) {
+  background: var(--square);
+  font-weight: 600;
+}
+.issue {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  gap: 8px 16px;
+  align-items: end;
+}
+.rule {
+  display: grid;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  max-width: none;
+  display: flex;
+  border: 1px solid var(--ink);
+}
+.steps li {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  font-size: var(--t0);
+}
+.steps li:nth-child(even) {
+  background: var(--square);
+}
+.steps li.done {
+  background: var(--ink);
+  color: var(--paper);
+}
+.steps li[aria-current] {
+  font-weight: 600;
+  box-shadow: inset 0 -4px var(--good);
+}
+.packages {
+  max-height: 320px;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+  padding-left: 40px;
+}
+
 .about {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -586,6 +660,16 @@ dt {
 dd {
   margin: 0;
 }
+.terms {
+  padding: 16px;
+  border: 1px solid var(--ink);
+}
+.terms dd {
+  font-family: var(--display);
+  font-size: var(--t2);
+  font-weight: 600;
+  line-height: 1.2;
+}
 
 @media (max-width: 880px) {
   .table,
@@ -596,6 +680,13 @@ dd {
   }
 }
 @media (max-width: 480px) {
+  .issue {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .issue .field {
+    width: 100%;
+  }
   dl {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
