@@ -5,7 +5,7 @@ test("pasted text can be corrected before the analysis", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Paste text" }).click();
   await page
-    .getByLabel("Conversation", { exact: true })
+    .getByLabel("Text of the conversation")
     .fill("Ana: Can you pay me back the 40 euros?\nLuc: Later.\nAna: <b>When?</b>");
   await page.getByRole("button", { name: "Read the conversation" }).click();
   await expect(page.getByLabel("Message 1", { exact: true })).toHaveValue(

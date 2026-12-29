@@ -35,18 +35,69 @@
       </a>
       <nav aria-label="Main">
         <a href="/#main">Coach</a>
-        <a href="/deal">Deal room</a>
         <a href="/#how">How it works</a>
         <a href="https://github.com/sharkkyyy10/checkmate">Source</a>
       </nav>
     </header>
     <main id="main" tabindex="-1">
-      <noscript>Checkmate runs entirely in your browser, so it needs JavaScript.</noscript>
+      <div id="coach">
+        <noscript>Checkmate runs entirely in your browser, so it needs JavaScript.</noscript>
+      </div>
+      <section id="how" class="about" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="stack">
+          <p>
+            Checkmate is a set of word lists and formulas, in English and French. The same conversation always gets the
+            same scores, and “Why?” under each score lists the messages it came from.
+          </p>
+          <dl>
+            <dt>Tension</dt>
+            <dd>
+              Adds up ultimatums, blame, guilt, sarcasm, absolutes and shouting over the last messages, then subtracts half
+              the weight of apologies, thanks and acknowledgement.
+            </dd>
+            <dt>Clarity</dt>
+            <dd>Rises with dates, amounts, “I” statements and concrete asks. Falls with hedging.</dd>
+            <dt>Goal progress</dt>
+            <dd>A checklist for your goal, worth 100 points. You can see what is met and what is missing.</dd>
+            <dt>Futures</dt>
+            <dd>
+              For each reply, the three likeliest answers, your three best follow-ups, and three answers to those. The best
+              line has the highest average of goal progress − 0.6 × tension.
+            </dd>
+          </dl>
+          <p>
+            The full formulas and weights are in
+            <a href="https://github.com/sharkkyyy10/checkmate/blob/main/docs/ENGINE.md">docs/ENGINE.md</a>, and the measured
+            figures are in <a href="https://github.com/sharkkyyy10/checkmate/tree/main/results">results/</a>.
+          </p>
+        </div>
+      </section>
+      <section id="limits" class="about" aria-labelledby="limits-title">
+        <h2 id="limits-title">Honest limits</h2>
+        <ul>
+          <li>The predictions are rules of thumb with hand-set numbers. They are not mind-reading and not measured on real people.</li>
+          <li>Word lists miss irony, inside jokes and context. A quiet insult can score as calm.</li>
+          <li>A manipulation flag is about a phrase, not about a person. Everyone writes one sometimes.</li>
+          <li>Screenshot reading can slip, above all on patterned backgrounds and handwriting fonts. Check the transcript.</li>
+          <li>If someone frightens or controls you, a better sentence is not the answer. Talk to a person or a local helpline.</li>
+        </ul>
+      </section>
+      <section id="privacy" class="about" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Privacy</h2>
+        <ul>
+          <li>Conversations and images stay on this device. The page's security policy only allows connections to this site.</li>
+          <li>Nothing is saved: closing the tab forgets the conversation. There are no accounts, cookies or analytics.</li>
+          <li>
+            If you connect your own endpoint, your draft and your last three messages go there when you press Rephrase. Its
+            address and key stay in this browser until you press “Forget key”.
+          </li>
+        </ul>
+      </section>
     </main>
     <footer class="foot">
       <p>
-        MIT licensed. Built on classical ideas, credited in <a href="/#prior">prior art</a>. Checkmate gives estimates, not
-        advice from a lawyer or a therapist.
+        MIT licensed. Checkmate gives estimates, not advice from a lawyer or a therapist.
       </p>
     </footer>
     <script type="module" src="/src/main.ts"></script>

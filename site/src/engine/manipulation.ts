@@ -40,7 +40,7 @@ const REPHRASE: Readonly<Record<Lang, Record<Tactic, string>>> = {
     minimising: "I see this differently, but I can tell it matters to you. What bothers you most?",
   },
   fr: {
-    guilt: "Je me suis senti mal quand [ce qui s'est passé]. Ce que j'aimerais, c'est [ce dont j'ai besoin].",
+    guilt: "Ça m'a fait mal quand [ce qui s'est passé]. Ce que j'aimerais, c'est [ce dont j'ai besoin].",
     pressure: "J'aimerais une réponse avant le [date]. Est-ce que c'est faisable ?",
     gaslighting: "Je ne m'en souviens pas comme ça. On peut regarder ce qui a été dit et écrit ?",
     goalposts:
@@ -205,6 +205,15 @@ export function detectTactics(text: string, lang: Lang): Flag[] {
     flags.push(makeFlag(text, span, lang));
   }
   return flags;
+}
+
+/** Swaps the sentence that holds the flag for the healthier wording and keeps the rest of the draft. */
+export function applyRephrase(text: string, flag: Flag): string {
+  const sentence = sentenceAround(text, flag);
+  const after = text.slice(sentence.offset + sentence.text.length).replace(/^[.!?…;]+/, "");
+  const before = text.slice(0, sentence.offset);
+  const space = sentence.text.match(/^\s*/)?.[0] ?? "";
+  return `${before}${space}${flag.rephrase}${after}`;
 }
 
 function makeFlag(text: string, { tactic, start, end }: Span & { tactic: Tactic }, lang: Lang): Flag {

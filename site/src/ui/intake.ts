@@ -84,7 +84,7 @@ function pastePanel(store: Store, fail: (message: string) => void): HTMLElement 
     "div",
     { class: "stack" },
     field(
-      "Conversation",
+      "Text of the conversation",
       input,
       "One message per line as “Name: text”, or messages separated by blank lines.",
     ),
