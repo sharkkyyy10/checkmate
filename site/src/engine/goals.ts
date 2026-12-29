@@ -4,8 +4,8 @@ import type { GoalId, Lang, Message, Speaker } from "./types.ts";
 export interface GoalContext {
   readonly messages: readonly Message[];
   readonly features: readonly Features[];
-  /** Tension score after each message, oldest first. */
-  readonly tension: readonly number[];
+  /** Tension score after each message, oldest first. Computed on demand: only one rule needs it. */
+  readonly tension: () => readonly number[];
 }
 
 export interface GoalRule {
@@ -167,9 +167,10 @@ export const GOALS: Readonly<Record<GoalId, Goal>> = {
         label: "Tension is falling",
         points: 25,
         test: (c) => {
-          const now = c.tension.at(-1) ?? 0;
-          const peak = Math.max(0, ...c.tension.slice(-9, -1));
-          return peak - now >= 5 || (c.tension.length >= 3 && now <= 10) ? c.tension.length - 1 : -1;
+          const tension = c.tension();
+          const now = tension.at(-1) ?? 0;
+          const peak = Math.max(0, ...tension.slice(-9, -1));
+          return peak - now >= 5 || (tension.length >= 3 && now <= 10) ? tension.length - 1 : -1;
         },
       },
     ],

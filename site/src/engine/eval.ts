@@ -181,7 +181,7 @@ export function progressOf(
 ): GoalScore {
   // Tension after each of the last messages; older history cannot change a rule's outcome.
   const from = Math.max(0, features.length - 10);
-  const tension = features.map((_, i) => (i < from ? 0 : tensionOf(features.slice(0, i + 1)).score));
+  const tension = () => features.map((_, i) => (i < from ? 0 : tensionOf(features.slice(0, i + 1)).score));
   const contributions: Contribution[] = [];
   const missing: Array<{ id: string; label: string; points: number }> = [];
   for (const { id, label, points, test } of GOALS[goal].rules) {
