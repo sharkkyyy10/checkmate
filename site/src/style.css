@@ -660,6 +660,19 @@ dt {
 dd {
   margin: 0;
 }
+.ranking li > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.arrow {
+  min-width: 40px;
+  padding-inline: 8px;
+}
+.hash {
+  overflow-wrap: anywhere;
+}
 .terms {
   padding: 16px;
   border: 1px solid var(--ink);

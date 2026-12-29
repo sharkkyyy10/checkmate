@@ -7,7 +7,7 @@ const FRAME_HEADERS = { "Content-Security-Policy": "frame-ancestors 'none'", "X-
 
 export default defineConfig({
   plugins: [tesseractAssets(), relayServer()],
-  define: { __MOONSHOT__: JSON.stringify((process.env.MOONSHOT ?? "0") === "1") },
+  define: { __MOONSHOT__: JSON.stringify((process.env.MOONSHOT ?? "1") === "1") },
   build: { target: "es2022", assetsInlineLimit: 0, sourcemap: false },
   preview: { headers: FRAME_HEADERS },
   test: { include: ["test/**/*.test.ts"], testTimeout: 60_000 },

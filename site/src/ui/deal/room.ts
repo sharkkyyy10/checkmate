@@ -1,18 +1,23 @@
 import {
   createAnswer,
   createOffer,
+  createRanks,
   createResult,
   findOverlap,
+  readFacts,
   readOffer,
   readResult,
 } from "../../deal/flow.ts";
+import { createProof, createReceipt, receiptHash } from "../../deal/receipt.ts";
 import { type DealState, forgetDeal, loadDeal, relay, type SavedDeal, saveDeal } from "../../deal/relay.ts";
 import { describePackage, type Issue, midpoint, type PackageId, toIndices } from "../../deal/space.ts";
 import { field, h } from "../dom.ts";
 import { packageChooser } from "./chooser.ts";
 import { issueEditor } from "./issues.ts";
+import { ranker } from "./ranker.ts";
+import { receiptChecker, receiptPanel } from "./receipt.ts";
 
-const STEPS = ["Opened", "Answered", "Compared"];
+const STEPS = ["Opened", "Answered", "Compared", ...(__MOONSHOT__ ? ["Ranked"] : [])];
 const FAST_POLL_MS = 3000;
 const SLOW_POLL_MS = 15_000;
 const FAST_FOR_MS = 120_000;
@@ -97,6 +102,7 @@ export function dealRoom(root: HTMLElement): void {
           ),
         ),
       ),
+      ...(__MOONSHOT__ ? [receiptChecker()] : []),
     );
   };
 
@@ -187,23 +193,28 @@ export function dealRoom(root: HTMLElement): void {
     status.textContent = "Waiting for their answer.";
   };
 
-  const showResult = async (deal: SavedDeal, state: DealState) => {
-    const { overlap } = await readResult(deal.secrets, state);
+  const showNoOverlap = () => {
     status.textContent = "Both sides see this same page.";
+    show(
+      h("h2", {}, "No overlap"),
+      h(
+        "p",
+        {},
+        "There is no package you both accept. Neither side learns anything else about the other's choices.",
+      ),
+      h("p", {}, "If you can move on one issue, ", h("a", { href: "/deal" }, "open a new deal"), "."),
+    );
+  };
+
+  const showProposal = (
+    deal: SavedDeal,
+    overlap: readonly PackageId[],
+    pick: PackageId,
+    reason: string,
+    ...more: Node[]
+  ) => {
     const { issues } = deal.secrets;
-    const pick = midpoint(overlap, issues);
-    if (!pick) {
-      show(
-        h("h2", {}, "No overlap"),
-        h(
-          "p",
-          {},
-          "There is no package you both accept. Neither side learns anything else about the other's choices.",
-        ),
-        h("p", {}, "If you can move on one issue, ", h("a", { href: "/deal" }, "open a new deal"), "."),
-      );
-      return;
-    }
+    status.textContent = "Both sides see this same proposal.";
     show(
       h("h2", {}, "You have a deal to propose"),
       h(
@@ -211,7 +222,7 @@ export function dealRoom(root: HTMLElement): void {
         {},
         overlap.length === 1
           ? "This is the only package you both accept:"
-          : `You both accept ${overlap.length} packages. This one is nearest the middle:`,
+          : `You both accept ${overlap.length} packages. ${reason}`,
       ),
       terms(pick, issues),
       h(
@@ -220,6 +231,7 @@ export function dealRoom(root: HTMLElement): void {
         h("summary", {}, `Everything you both accept (${overlap.length})`),
         h("ol", { class: "packages" }, ...overlap.map((id) => h("li", {}, describePackage(id, issues)))),
       ),
+      ...more,
       h(
         "p",
         { class: "note" },
@@ -228,15 +240,74 @@ export function dealRoom(root: HTMLElement): void {
     );
   };
 
-  const compare = (deal: SavedDeal, state: DealState) =>
-    attempt("Comparing the sealed choices…", async (progress) => {
-      const overlap = await findOverlap(deal.secrets, state, progress);
-      await relay.result(deal.id, await createResult(deal.secrets, state, overlap, null), deal.writeKey);
-      void enter();
-    });
+  const showFairPick = async (deal: SavedDeal, state: DealState) => {
+    const receipt = createReceipt(await readFacts(deal.secrets, state));
+    showProposal(
+      deal,
+      receipt.rankings.a.toSorted(),
+      receipt.pick,
+      "This one is the fairest by your two rankings: it does best for whoever likes it less.",
+      receiptPanel(receipt, await receiptHash(receipt), createProof(deal.secrets.reveal)),
+    );
+  };
 
-  /** Draws the page for the deal's current step, from the point of view of whoever holds this browser. */
-  const draw = async (key: string, state: DealState & { id: string }) => {
+  const compare = (deal: SavedDeal, state: DealState) => {
+    const post = (overlap: readonly PackageId[], ranking: readonly PackageId[] | null) =>
+      attempt("Sharing the result…", async () => {
+        await relay.result(deal.id, await createResult(deal.secrets, state, overlap, ranking), deal.writeKey);
+        void enter();
+      });
+    return attempt("Comparing the sealed choices…", async (progress) => {
+      const overlap = await findOverlap(deal.secrets, state, progress);
+      if (!__MOONSHOT__) await post(overlap, null);
+      else if (overlap.length <= 1) await post(overlap, overlap);
+      else {
+        status.textContent =
+          "Your ranking stays hidden from the other side's page until they have ranked too.";
+        show(
+          ranker(
+            overlap,
+            deal.secrets.issues,
+            (ranking) => post(overlap, ranking),
+            () => post(overlap, null),
+          ),
+        );
+      }
+    });
+  };
+
+  /** Step 3 or later. Returns true once there is nothing left to wait for. */
+  const conclude = async (deal: SavedDeal, state: DealState): Promise<boolean> => {
+    const { overlap, ranking } = await readResult(deal.secrets, state);
+    const middle = midpoint(overlap, deal.secrets.issues);
+    if (!middle) showNoOverlap();
+    else if (!ranking) showProposal(deal, overlap, middle, "This one is nearest the middle:");
+    else if (state.step === 4) await showFairPick(deal, state);
+    else if (deal.secrets.role === "a") {
+      show(
+        h("h2", {}, `You both accept ${overlap.length} ${overlap.length === 1 ? "package" : "packages"}`),
+        h("p", {}, "Your ranking is in. The fair pick appears here once the other side has ranked them too."),
+      );
+      status.textContent = "Waiting for their ranking.";
+      return false;
+    } else {
+      const post = (mine: readonly PackageId[]) =>
+        attempt("Sharing your ranking…", async () => {
+          await relay.ranks(deal.id, await createRanks(deal.secrets, state, mine), deal.writeKey);
+          void enter();
+        });
+      if (overlap.length === 1) await post(overlap);
+      else {
+        status.textContent = "The other side has already ranked them.";
+        show(ranker(overlap, deal.secrets.issues, post));
+      }
+      return false;
+    }
+    return true;
+  };
+
+  /** Draws the current step for whoever holds this browser. Returns true once the deal is settled. */
+  const draw = async (key: string, state: DealState & { id: string }): Promise<boolean> => {
     const deal = loadDeal(state.id);
     drawSteps(state.step);
     if (deal) drawControls(deal);
@@ -257,10 +328,10 @@ export function dealRoom(root: HTMLElement): void {
           }),
         ),
       );
-      return;
+      return false;
     }
-    if (state.step >= 3) await showResult(deal, state);
-    else if (deal.secrets.role === "b") {
+    if (state.step >= 3) return conclude(deal, state);
+    if (deal.secrets.role === "b") {
       show(
         h("h2", {}, "Your answer is sealed"),
         h(
@@ -272,6 +343,7 @@ export function dealRoom(root: HTMLElement): void {
       status.textContent = "Waiting for the other side to come back.";
     } else if (state.step === 1) waitForAnswer(state.id, key);
     else await compare(deal, state);
+    return false;
   };
 
   /** Follows the deal in the link until it is settled. */
@@ -290,9 +362,9 @@ export function dealRoom(root: HTMLElement): void {
           error.textContent = "";
           if (state.step !== shown) {
             shown = state.step;
-            await draw(link.key, { ...state, id: link.id });
+            if (await draw(link.key, { ...state, id: link.id })) return;
           }
-          if (state.step >= STEPS.length || !loadDeal(link.id)) return;
+          if (!loadDeal(link.id)) return;
         } catch (problem) {
           if (mine !== visit) return;
           error.textContent = (problem as Error).message;

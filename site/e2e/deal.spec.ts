@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
@@ -33,6 +34,8 @@ test("two people reach a deal, and the relay never sees a choice", async ({ brow
   const b = await person(browser);
   const link = await openDeal(a.page, "€700", "€800", "€900", "31 January", "shared", "landlord pays");
   await answer(b.page, link, "€600", "€700", "€800", "31 January", "15 February", "shared");
+  // Without rankings, the proposal is the package nearest the middle.
+  await a.page.getByRole("button", { name: "Skip and propose the middle one" }).click({ timeout: 20_000 });
 
   for (const { page } of [a, b]) {
     await expect(page.getByRole("heading", { name: "You have a deal to propose" })).toBeVisible({
@@ -63,6 +66,64 @@ test("two people reach a deal, and the relay never sees a choice", async ({ brow
   const c = await person(browser);
   await c.page.goto(link);
   await expect(c.page.getByRole("alert")).toContainText("already has an answer");
+});
+
+test("both sides rank, see the same fair pick and receipt, and a mediator can check it", async ({
+  browser,
+}) => {
+  const a = await person(browser);
+  const b = await person(browser);
+  const link = await openDeal(a.page, "€600", "€700", "€800", "31 January", "shared");
+  await answer(b.page, link, "€600", "€700", "€800", "31 January", "shared", "tenant pays");
+
+  await a.page.getByLabel("Best for you: Deposit returned").selectOption("€600", { timeout: 20_000 });
+  await expect(a.page.locator(".ranking li").first()).toContainText("€600");
+  await a.page.getByRole("button", { name: "Seal my ranking" }).click();
+  await b.page.getByLabel("Best for you: Deposit returned").selectOption("€800", { timeout: 20_000 });
+  await b.page.getByRole("button", { name: "Seal my ranking" }).click();
+
+  const hashes: string[] = [];
+  const files: Array<{ name: string; mimeType: string; buffer: Buffer }> = [];
+  for (const { page } of [a, b]) {
+    await expect(page.locator(".terms")).toContainText("€700", { timeout: 20_000 });
+    hashes.push(await page.locator(".hash").innerText());
+    for (const button of ["Download receipt", "Download my proof"]) {
+      const [saved] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: button }).click(),
+      ]);
+      files.push({
+        name: saved.suggestedFilename(),
+        mimeType: "application/json",
+        buffer: await readFile(await saved.path()),
+      });
+    }
+    await page.getByText("Everything you both accept").click();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  }
+  expect(hashes[0]).toMatch(/^[0-9a-f]{64}$/);
+  expect(hashes[1]).toBe(hashes[0]);
+  const [receiptA, proofA, receiptB, proofB] = files as [
+    (typeof files)[0],
+    (typeof files)[0],
+    (typeof files)[0],
+    (typeof files)[0],
+  ];
+  expect(receiptB.buffer.equals(receiptA.buffer)).toBe(true);
+
+  const mediator = await person(browser);
+  await mediator.page.goto("/deal");
+  await mediator.page.getByText("Check a receipt").click();
+  await mediator.page.getByLabel("Receipt and proof files").setInputFiles([receiptA, proofA, proofB]);
+  await expect(mediator.page.getByText(/^Correct:/)).toHaveCount(4);
+  const forged = {
+    ...receiptA,
+    buffer: Buffer.from(receiptA.buffer.toString().replace('"pick": "06.', '"pick": "05.')),
+  };
+  expect(forged.buffer.equals(receiptA.buffer)).toBe(false);
+  await mediator.page.getByLabel("Receipt and proof files").setInputFiles([forged]);
+  await expect(mediator.page.getByText(/^Problem:/)).toHaveCount(1);
 });
 
 test("no overlap says nothing else, and deleting removes the deal for both", async ({ browser }) => {

@@ -23,12 +23,37 @@ don't send to servers.
 2. **B answers.** B's browser picks a secret `b`. It raises A's points to `b`, in the order received, and keeps 10 bytes of
    each. It also sends its own list, `H(space | package)^b`, with decoys and shuffled.
 3. **A compares.** A's browser raises B's points to `a`. A package that both accept gives the same `H(...)^(ab)` on both
-   lists. A posts the packages that match.
+   lists. A ranks the matching packages from best to worst and posts them with the ranking.
+4. **B ranks.** B ranks the same packages and posts the ranking. Both browsers now compute the same fair pick.
 
-Both browsers then propose the package nearest the middle of the overlap, with ties going to the smallest id. If nothing
-matches, both see "No overlap".
+If nothing matches, both see "No overlap" after step 3. A can also skip ranking. Both browsers then propose the package
+nearest the middle of the overlap, with ties going to the smallest id.
 
 `space` is a hash of the issues and a random number, so points from two deals can't be compared.
+
+## Fair pick
+
+With `n` packages in the overlap, the one in place `r` of a ranking (counting from 0) scores `n − 1 − r` for that side. The
+pick is the package with:
+
+1. the highest score for whichever side likes it less;
+2. then the highest product of the two scores;
+3. then the smallest id.
+
+Swapping the two sides never changes the pick. The rule is called `fair-pick-v1` and its name is on every receipt.
+
+## Receipts and proofs
+
+Messages 1 and 2 each include a commitment: the SHA-256 hash of the sender's side, `space`, a random 32-byte salt and the
+sender's full list. It hides the list but fixes it.
+
+- The **receipt** holds the issues, both commitments, both rankings, the pick, the rule name and a hash of the four
+  encrypted messages. Both sides get the same file with the same hash.
+- A **proof** is one side's full list and salt. It is private, and its owner decides whether to show it.
+
+To check them, open the deal room and choose “Check a receipt”. The
+page redoes the pick, matches each proof against its commitment and, given both proofs, checks that A left nothing out of
+the overlap.
 
 ## What protects what
 
@@ -47,7 +72,12 @@ matches, both see "No overlap".
 - **Both browsers are expected to run the real code.** A modified client can enter packages it doesn't mean. The 40% limit
   caps what it can learn in one deal, but opening several deals on the same issues reveals more each time.
 - **A sees the overlap first** and can leave without sharing it, or share only part of it. B's browser can detect added
-  packages but not missing ones.
+  packages but not missing ones. A mediator can find missing ones if both sides show their proofs.
+- **Rankings aren't secret from a modified client.** B's page doesn't show A's ranking before B has ranked, but B's browser
+  has already received it. B could read it and rank to its own advantage.
+- **A receipt isn't signed.** It shows that a pick follows from its contents. Compare its hash with the other side's copy
+  to know that it is the real one.
+- **A commitment covers the list A or B typed in**, and doesn't prove that their encrypted points match it.
 - **The link is the key.** Anyone who gets it before B can answer in B's place, and can read the issues.
 - **The relay sees some metadata**: when messages arrive, how long they are (which hints at the number of possible
   packages) and network addresses. It stores a daily hash of the address to limit each network to 30 deals a day.

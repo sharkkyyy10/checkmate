@@ -1,4 +1,4 @@
-import { hex, sha256Hex, toBase64Url, utf8 } from "./bytes.ts";
+import { sha256Hex, toBase64Url, utf8 } from "./bytes.ts";
 import { commitTo, newSalt, type Reveal, type Role } from "./commit.ts";
 import { newKey, open, seal } from "./crypto.ts";
 import { POINT_BYTES, randomScalar } from "./group.ts";
@@ -13,6 +13,7 @@ import {
   split,
   TAG_BYTES,
 } from "./psi.ts";
+import type { Facts } from "./receipt.ts";
 import { capOf, checkIssues, type Issue, isPackage, type PackageId } from "./space.ts";
 
 /** The encrypted messages of one deal, as the relay stores them. */
@@ -38,6 +39,7 @@ export interface Offer {
   readonly issues: readonly Issue[];
   /** Fingerprint of the issues and a random number, so points from two deals can't be compared. */
   readonly space: string;
+  readonly nonce: string;
   readonly points: readonly Uint8Array[];
   readonly commitment: string;
 }
@@ -75,7 +77,8 @@ async function context(step: number, blobs: Partial<Blobs>): Promise<string> {
   return `checkmate-deal-v1|step ${step}|${await sha256Hex(before)}`;
 }
 
-const fingerprint = (issues: readonly Issue[], nonce: string) => sha256Hex(JSON.stringify([nonce, issues]));
+export const fingerprint = (issues: readonly Issue[], nonce: string) =>
+  sha256Hex(JSON.stringify([nonce, issues]));
 const isHash = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 
 function readIssues(value: unknown): Issue[] {
@@ -134,6 +137,7 @@ export async function readOffer(key: string, blob1: string): Promise<Offer> {
   return {
     issues,
     space: await fingerprint(issues, header.nonce),
+    nonce: header.nonce,
     points: readPoints(bytes, capOf(issues)),
     commitment: header.commitment,
   };
@@ -231,20 +235,21 @@ export async function readRanks(secrets: Secrets, blobs: Blobs): Promise<Package
   return ranking;
 }
 
-export async function readCommitments(secrets: Secrets, blobs: Blobs): Promise<{ a: string; b: string }> {
-  const offer = await readOffer(secrets.key, blobs.blob1);
+/** Everything both sides put on the receipt, read back from the encrypted messages. */
+export async function readFacts(secrets: Secrets, blobs: Blobs): Promise<Facts> {
+  const { nonce, space, commitment } = await readOffer(secrets.key, blobs.blob1);
   const answer = await readAnswer(secrets.key, secrets.issues, blobs);
-  return { a: offer.commitment, b: answer.commitment };
-}
-
-/** Fingerprint of the whole encrypted exchange. */
-export async function transcriptHash(blobs: Blobs): Promise<string> {
-  return hex(
-    new Uint8Array(
-      await crypto.subtle.digest(
-        "SHA-256",
-        utf8([blobs.blob1, blobs.blob2, blobs.blob3, blobs.blob4].join("|")),
-      ),
-    ),
-  );
+  const own = await commitTo(secrets.reveal);
+  if (own !== (secrets.reveal.role === "a" ? commitment : answer.commitment))
+    throw new Error("The deal no longer holds the list this browser sealed. Don't rely on it.");
+  const { ranking } = await readResult(secrets, blobs);
+  if (!ranking) throw new Error("This deal was made without rankings, so it has no receipt.");
+  return {
+    issues: secrets.issues,
+    nonce,
+    space,
+    commitments: { a: commitment, b: answer.commitment },
+    rankings: { a: ranking, b: await readRanks(secrets, blobs) },
+    transcript: await sha256Hex([blobs.blob1, blobs.blob2, blobs.blob3, blobs.blob4].join("|")),
+  };
 }
