@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "Checkmate: a deterministic conversation coach with a blind deal room"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - alias: sharkkyyy10
+repository-code: "https://github.com/sharkkyyy10/checkmate"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-29

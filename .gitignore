@@ -1,0 +1,13 @@
+.env
+.env.*
+node_modules/
+dist/
+target/
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+playwright-report/
+test-results/
+site/public/tesseract/

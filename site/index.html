@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
+    />
+    <script src="/boot.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkmate: see three moves ahead in a hard conversation</title>
+    <meta
+      name="description"
+      content="Paste a hard conversation, set a goal, and see the likely futures of each reply before you send it. Everything runs on your device."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Checkmate" />
+    <meta property="og:description" content="See three moves ahead in a hard conversation." />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#FAFAF7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
