@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { evaluate } from "../src/engine/eval.ts";
 import { ENTRIES } from "../src/engine/lexicon.ts";
+import { measureDetector } from "./detector.ts";
 import { SAMPLES } from "./samples.ts";
 
 const FILE = new URL("../../results/engine.json", import.meta.url);
@@ -12,6 +13,7 @@ type Scores = { tension: number; clarity: number; progress: number };
 interface Results {
   lexicon: { en: number; fr: number };
   samples: Record<string, Scores>;
+  manipulation: ReturnType<typeof measureDetector>;
 }
 
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -26,7 +28,11 @@ function measure(): Results {
       progress: round(progress.score),
     };
   }
-  return { lexicon: { en: ENTRIES.en.length, fr: ENTRIES.fr.length }, samples };
+  return {
+    lexicon: { en: ENTRIES.en.length, fr: ENTRIES.fr.length },
+    samples,
+    manipulation: measureDetector(),
+  };
 }
 
 const current = measure();
@@ -52,7 +58,8 @@ describe("committed results", () => {
     }
   });
 
-  it("keeps the lexicon counts current", () => {
+  it("keeps the lexicon counts and detector figures current", () => {
     expect(stored.lexicon).toEqual(current.lexicon);
+    expect(stored.manipulation).toEqual(current.manipulation);
   });
 });

@@ -64,5 +64,17 @@
       "clarity": 30.1,
       "progress": 0
     }
+  },
+  "manipulation": {
+    "tuning": {
+      "phrases": 90,
+      "precision": 1,
+      "recall": 1
+    },
+    "heldOut": {
+      "phrases": 80,
+      "precision": 1,
+      "recall": 0.85
+    }
   }
 }
