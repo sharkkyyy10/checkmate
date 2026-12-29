@@ -33,7 +33,8 @@ const DETAIL_PATTERNS: ReadonlyArray<readonly [Detail, RegExp]> = [
   ["placeholder", /\[[^\][\n]{2,40}\]/g],
   [
     "money",
-    /[€$£]\s?\d[\d.,  ]*k?|\b\d[\d.,  ]*\s?(?:€|£|\$)|\b\d[\d.,]*\s?(?:k\b|euros?\b|eur\b|dollars?\b|pounds?\b|quid\b|balles\b)/g,
+    // A space or a comma only continues a number before a group of three digits: "38 000 €", not "£950 12 March".
+    /[€$£]\s?\d+(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?(?:\s?k\b)?|\b\d+(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?\s?(?:€|£|\$|k\b|euros?\b|eur\b|dollars?\b|pounds?\b|quid\b|balles\b)/g,
   ],
   [
     "date",
@@ -104,7 +105,8 @@ function scaleAbsolutes(hits: readonly Hit[], tokens: readonly Token[], lang: La
 }
 
 function compute(text: string, lang: Lang): Omit<Features, "delay"> {
-  const tokens = tokenize(text);
+  // Placeholders are instructions to the user, not words of the message.
+  const tokens = tokenize(text.replace(/\[[^\][\n]*\]/g, (hole) => ",".padEnd(hole.length)));
   const hits = scaleAbsolutes(findHits(tokens, lang), tokens, lang);
   const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0])) as Record<Category, number>;
   for (const hit of hits) counts[hit.category] += hit.weight;

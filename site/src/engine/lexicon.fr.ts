@@ -49,7 +49,7 @@ export const FR: LexiconSource = {
     explique-toi=1.5 | arrête=1.2 | arrêtez=1.2 | arrête de=1.3 | arrêtez de=1.3 | écoute-moi=1.3 | dépêche-toi=1.4 | dépêchez-vous=1.4 |
     j'exige=1.6 | je veux que tu=1.2 | je veux que vous=1.2 | fous-moi la paix=1.8 | laisse-moi tranquille=1.4 | tais-toi=1.8 |
     ferme-la=2 | règle ça=1.2`,
-  question: `est-ce que | est-ce qu'on | pourrais-tu | pourriez-vous | peux-tu | pouvez-vous | tu peux | vous pouvez | tu pourrais |
+  question: `est-ce que | est-ce qu'on | pourrais-tu | peux-tu me dire | pouvez-vous me dire | pourriez-vous | peux-tu | pouvez-vous | tu peux | vous pouvez | tu pourrais |
     vous pourriez | veux-tu | voulez-vous | as-tu | avez-vous | es-tu | êtes-vous | pourquoi | pourquoi pas | comment ça | comment faire |
     combien | combien de temps | quand est-ce que | c'est quand | où est | où en est | que s'est-il passé | qu'est-ce que | qu'est-ce qui |
     qu'en penses-tu | qu'en pensez-vous | t'en penses quoi | on peut | on pourrait | serait-il possible | y a-t-il | des nouvelles | lequel | laquelle`,

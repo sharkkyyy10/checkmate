@@ -47,9 +47,9 @@ export const EN: LexiconSource = {
     call me | tell me | explain yourself=1.5 | stop it=1.2 | stop doing | stop ignoring=1.3 | listen to me=1.3 | get it done=1.2 |
     make sure you | i demand=1.5 | i expect you to=1.2 | i insist=1.2 | do as i say=1.7 | hurry up=1.3 | leave me alone=1.3 |
     shut up=2 | get over here=1.4 | sort it out=1.2 | reply to me | respond to me | show me | you will do`,
-  question: `could you | can you | would you | will you | do you | did you | are you | is it | what if | what about | how about |
+  question: `could you | could you tell me | can you tell me | can you | would you | will you | do you | did you | are you | is it | what if | what about | how about |
     why | why not | how come | how much | how many | when can | when will | when would | where is | what happened |
-    what do you | what would | which one | who | would it be possible | is there a way | do we | can we | could we | shall we |
+    what do you | what would | what would you need to | what do you need to | which one | who | would it be possible | is there a way | do we | can we | could we | shall we |
     may i ask | any idea | any update | any news | what's going on | what exactly`,
   ultimatum: `or else=1.6 | this is your last chance=1.7 | last warning=1.6 | final warning=1.6 | if you don't=1.2 |
     if you do not=1.2 | unless you=1.2 | otherwise i will=1.4 | otherwise i'll=1.4 | take it or leave it=1.6 |
@@ -65,7 +65,7 @@ export const EN: LexiconSource = {
   minimise: `calm down=1.4 | relax=1.1 | chill out=1.2 | it's not a big deal=1.3 | not a big deal=1.2 | it's nothing |
     you're overreacting=1.6 | you are overreacting=1.6 | you're too sensitive=1.7 | you are too sensitive=1.7 | so sensitive=1.4 |
     it was just a joke=1.4 | just a joke=1.3 | just kidding | can't you take a joke=1.6 | get over it=1.6 | let it go |
-    move on | it's only money=1.2 | it's not that bad=1.2 | it could be worse=1.1 | other people have it worse=1.5 | big deal=1.1 |
+    just move on=1.2 | it's only money=1.2 | it's not that bad=1.2 | it could be worse=1.1 | other people have it worse=1.5 | big deal=1.1 |
     you're making a scene=1.5 | making a fuss=1.3 | drama queen=1.7 | so dramatic=1.5 | stop being dramatic=1.6 |
     don't be silly=1.2 | don't be dramatic=1.5 | lighten up=1.3 | it's no big deal=1.2 | who cares=1.4 | so what=1.2`,
   guilt: `after everything i did=1.7 | after everything i've done=1.7 | after all i've done=1.7 | after all i did=1.7 |
@@ -100,7 +100,7 @@ export const EN: LexiconSource = {
     let's do it=1.4 | let's do that=1.4 | no problem | of course | absolutely yes | perfect | great idea=1.2 | happy to=1.2 |
     count me in=1.4 | done deal=1.5 | i accept=1.5 | i'm in=1.2 | go ahead | consider it done=1.4 | fine by me=1.2 |
     good idea=1.2 | will do=1.2 | i'll do it=1.3 | i'll send it=1.3 | i'll take care of it=1.3 | you got it`,
-  refuse: `no | nope | no way=1.4 | not happening=1.5 | i can't | i cannot | i won't=1.2 | i will not=1.2 | i refuse=1.5 | not possible |
+  refuse: `no | nope | no way=1.4 | not happening=1.5 | i can't | i can't do it | i cannot | i won't=1.2 | i will not=1.2 | i refuse=1.5 | not possible |
     that's not possible=1.1 | i'm not able to | i am not able to | i don't want to | i'd rather not | i would rather not |
     not going to happen=1.5 | forget it=1.4 | absolutely not=1.6 | not interested=1.2 | i disagree=1.2 | i don't agree=1.2 |
     that's not fair=1.2 | that doesn't work for me | doesn't work for me | i have to say no=1.2 | i have to decline=1.2 |

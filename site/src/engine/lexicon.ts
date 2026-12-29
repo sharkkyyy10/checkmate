@@ -76,15 +76,41 @@ function spellings(phrase: string): string[] {
   return [...new Set([fold(phrase), joined])];
 }
 
+/** Everyday phrases that contain an entry but mean something else. They match first and score nothing. */
+const NEUTRAL: Readonly<Record<Lang, readonly string[]>> = {
+  en: [
+    "make sure",
+    "making sure",
+    "to say yes",
+    "say yes or no",
+    "in no time",
+    "no longer",
+    "right now i",
+    "for sure",
+  ],
+  fr: [
+    "pour dire oui",
+    "dire oui ou non",
+    "au moins une personne",
+    "une personne",
+    "la personne",
+    "tout de suite après",
+  ],
+};
+
 interface TrieNode {
   readonly next: Map<string, TrieNode>;
-  entry?: Entry;
+  entry?: Entry | "neutral";
 }
 
-function build(entries: readonly Entry[]): TrieNode {
+function build(lang: Lang): TrieNode {
   const root: TrieNode = { next: new Map() };
-  for (const entry of entries)
-    for (const spelling of spellings(entry.phrase)) {
+  const all = [
+    ...ENTRIES[lang].map((entry) => [entry.phrase, entry] as const),
+    ...NEUTRAL[lang].map((phrase) => [phrase, "neutral"] as const),
+  ];
+  for (const [phrase, entry] of all)
+    for (const spelling of spellings(phrase)) {
       let node = root;
       for (const { word } of tokenize(spelling)) {
         let child = node.next.get(word);
@@ -99,7 +125,7 @@ function build(entries: readonly Entry[]): TrieNode {
   return root;
 }
 
-const TRIES: Readonly<Record<Lang, TrieNode>> = { en: build(ENTRIES.en), fr: build(ENTRIES.fr) };
+const TRIES: Readonly<Record<Lang, TrieNode>> = { en: build("en"), fr: build("fr") };
 
 const NEGATORS = new Set([
   "not",
@@ -144,7 +170,7 @@ export function findHits(tokens: readonly Token[], lang: Lang): Hit[] {
   for (let i = 0; i < tokens.length; ) {
     const first = tokens[i] as Token;
     let node: TrieNode | undefined = TRIES[lang];
-    let best: { entry: Entry; last: number } | undefined;
+    let best: { entry: Entry | "neutral"; last: number } | undefined;
     for (let j = i; j < tokens.length; j++) {
       const token = tokens[j] as Token;
       if (token.sentence !== first.sentence) break;
@@ -157,7 +183,7 @@ export function findHits(tokens: readonly Token[], lang: Lang): Hit[] {
       continue;
     }
     const { entry, last } = best;
-    if (!negated(tokens, i, entry.category, lang))
+    if (entry !== "neutral" && !negated(tokens, i, entry.category, lang))
       hits.push({ ...entry, start: first.start, end: (tokens[last] as Token).end });
     i = last + 1;
   }

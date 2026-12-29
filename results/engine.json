@@ -1,11 +1,11 @@
 {
   "lexicon": {
-    "en": 777,
-    "fr": 780
+    "en": 782,
+    "fr": 782
   },
   "samples": {
     "deposit-en": {
-      "tension": 35.8,
+      "tension": 34.6,
       "clarity": 63.1,
       "progress": 45
     },
@@ -25,7 +25,7 @@
       "progress": 80
     },
     "salary-en": {
-      "tension": 3.7,
+      "tension": 0,
       "clarity": 63.8,
       "progress": 50
     },
