@@ -14,7 +14,7 @@
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "results": "UPDATE_RESULTS=1 vitest run test/results.test.ts",
+    "results": "UPDATE_RESULTS=1 vitest run test/results.test.ts test/ocr.test.ts",
     "og": "node tools/og.ts",
     "e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e"

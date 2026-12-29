@@ -26,10 +26,11 @@ test("reduced motion turns autoplaying animation off", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
 });
 
-test("the board responds to input", async ({ page }) => {
+test("choosing a sample changes the conversation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Flip the board" }).click();
-  await expect(page.locator("main")).toHaveAttribute("data-side", "black");
+  await expect(page.locator(".bubble").first()).toContainText("deposit");
+  await page.getByLabel("Sample conversation").selectOption("friend-fr");
+  await expect(page.locator(".bubble").first()).toContainText("samedi");
 });
 
 test("OCR assets are served from our own origin", async ({ request }) => {

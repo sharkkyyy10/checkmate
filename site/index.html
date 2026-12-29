@@ -24,7 +24,31 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <div id="app"></div>
+    <a class="skip" href="#main">Skip to the conversation</a>
+    <header class="bar">
+      <a class="mark" href="/">
+        <svg viewBox="0 0 4 4" width="28" height="28" aria-hidden="true">
+          <path d="M0 0h4v4H0z" fill="#fafaf7" />
+          <path d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM3 1h1v1H3zM0 2h1v1H0zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3z" fill="#111" />
+        </svg>
+        Checkmate
+      </a>
+      <nav aria-label="Main">
+        <a href="/#main">Coach</a>
+        <a href="/deal">Deal room</a>
+        <a href="/#how">How it works</a>
+        <a href="https://github.com/sharkkyyy10/checkmate">Source</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <noscript>Checkmate runs entirely in your browser, so it needs JavaScript.</noscript>
+    </main>
+    <footer class="foot">
+      <p>
+        MIT licensed. Built on classical ideas, credited in <a href="/#prior">prior art</a>. Checkmate gives estimates, not
+        advice from a lawyer or a therapist.
+      </p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
