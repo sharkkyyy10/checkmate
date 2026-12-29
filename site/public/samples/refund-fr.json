@@ -1,0 +1,67 @@
+{
+  "id": "refund-fr",
+  "lang": "fr",
+  "title": "Le vélo d'occasion",
+  "summary": "Un vélo vendu « comme neuf » arrive avec un frein cassé.",
+  "goal": "refund",
+  "names": {
+    "me": "Tom",
+    "them": "Vendeur"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "Bonjour, le vélo acheté 240 € le 5 décembre a un frein cassé. Vous aviez écrit « comme neuf ».",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "Il marchait très bien chez moi. C'est pas mon problème.",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "J'ai pris des photos à la livraison. Est-ce que je peux vous les envoyer ?",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "Vous l'avez cassé vous-même, vous inventez.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "Je vous propose un remboursement de 60 € pour la réparation, facture à l'appui.",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "60 € pour un frein ? N'importe quoi.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "Le devis du réparateur est de 58 €. Je peux vous l'envoyer ce soir.",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "Envoyez toujours. On verra.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 3,
+      "note": "Le vendeur nie les faits. Répondez par la photo, pas par la colère."
+    },
+    {
+      "message": 4,
+      "note": "Une demande plus petite que le prix, avec une preuve."
+    },
+    {
+      "message": 7,
+      "note": "Pas un oui, mais plus un non."
+    }
+  ]
+}

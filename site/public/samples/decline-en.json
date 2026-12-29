@@ -1,0 +1,67 @@
+{
+  "id": "decline-en",
+  "lang": "en",
+  "title": "The weekend favour",
+  "summary": "A friend asks for help moving house, for the fourth time this year.",
+  "goal": "decline",
+  "names": {
+    "me": "Chris",
+    "them": "Pat"
+  },
+  "messages": [
+    {
+      "speaker": "them",
+      "text": "Hey! Moving again on Saturday, you're helping right? You're the best.",
+      "time": 0
+    },
+    {
+      "speaker": "me",
+      "text": "Hmm, maybe, I'm not sure yet, I might have something.",
+      "time": 7
+    },
+    {
+      "speaker": "them",
+      "text": "Come on, it's only a few boxes. Everyone else said yes.",
+      "time": 19
+    },
+    {
+      "speaker": "me",
+      "text": "I guess I could see how the week goes?",
+      "time": 114
+    },
+    {
+      "speaker": "them",
+      "text": "I need an answer now, the van is booked.",
+      "time": 123
+    },
+    {
+      "speaker": "me",
+      "text": "It's a bit complicated this weekend.",
+      "time": 154
+    },
+    {
+      "speaker": "them",
+      "text": "I thought we were friends.",
+      "time": 168
+    },
+    {
+      "speaker": "me",
+      "text": "We are, I love you, it's just that I'm exhausted.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 1,
+      "note": "Three hedges. Pat hears a yes."
+    },
+    {
+      "message": 4,
+      "note": "Pressure. A short, clear no is kinder than another maybe."
+    },
+    {
+      "message": 7,
+      "note": "Warm and honest, but the no is still missing."
+    }
+  ]
+}

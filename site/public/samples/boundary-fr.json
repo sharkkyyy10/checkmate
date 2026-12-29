@@ -1,0 +1,67 @@
+{
+  "id": "boundary-fr",
+  "lang": "fr",
+  "title": "Le collègue du dimanche",
+  "summary": "Des messages de travail tous les dimanches, et la pression qui va avec.",
+  "goal": "boundary",
+  "names": {
+    "me": "Hugo",
+    "them": "Bruno"
+  },
+  "messages": [
+    {
+      "speaker": "them",
+      "text": "T'as vu mon message ? J'ai besoin du fichier tout de suite.",
+      "time": 0
+    },
+    {
+      "speaker": "me",
+      "text": "On est dimanche, Bruno.",
+      "time": 7
+    },
+    {
+      "speaker": "them",
+      "text": "Et alors ? Tout le monde t'attend.",
+      "time": 19
+    },
+    {
+      "speaker": "me",
+      "text": "Je peux te l'envoyer lundi à 9h.",
+      "time": 114
+    },
+    {
+      "speaker": "them",
+      "text": "Si tu tenais à l'équipe tu répondrais. T'attends quoi ?",
+      "time": 123
+    },
+    {
+      "speaker": "me",
+      "text": "Je comprends que ce soit stressant pour toi.",
+      "time": 154
+    },
+    {
+      "speaker": "them",
+      "text": "Alors envoie-moi le fichier, vite !!",
+      "time": 168
+    },
+    {
+      "speaker": "me",
+      "text": "Je préfère qu'on en parle demain.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "Pression par le groupe : « tout le monde » n'a sans doute rien demandé."
+    },
+    {
+      "message": 3,
+      "note": "Une réponse claire : quoi, quand."
+    },
+    {
+      "message": 7,
+      "note": "C'est calme, mais la limite n'est pas dite. « Je ne réponds pas le dimanche » suffit."
+    }
+  ]
+}

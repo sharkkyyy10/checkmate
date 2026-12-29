@@ -1,0 +1,68 @@
+{
+  "lexicon": {
+    "en": 777,
+    "fr": 780
+  },
+  "samples": {
+    "deposit-en": {
+      "tension": 35.8,
+      "clarity": 63.1,
+      "progress": 45
+    },
+    "deposit-fr": {
+      "tension": 50,
+      "clarity": 76,
+      "progress": 45
+    },
+    "friend-en": {
+      "tension": 0,
+      "clarity": 52.5,
+      "progress": 80
+    },
+    "friend-fr": {
+      "tension": 1.5,
+      "clarity": 58.1,
+      "progress": 80
+    },
+    "salary-en": {
+      "tension": 3.7,
+      "clarity": 63.8,
+      "progress": 50
+    },
+    "salary-fr": {
+      "tension": 0,
+      "clarity": 86.1,
+      "progress": 70
+    },
+    "refund-en": {
+      "tension": 25.4,
+      "clarity": 76.7,
+      "progress": 75
+    },
+    "refund-fr": {
+      "tension": 22.3,
+      "clarity": 85.2,
+      "progress": 60
+    },
+    "boundary-en": {
+      "tension": 22.5,
+      "clarity": 42.7,
+      "progress": 55
+    },
+    "boundary-fr": {
+      "tension": 35.4,
+      "clarity": 83.9,
+      "progress": 55
+    },
+    "decline-en": {
+      "tension": 24.1,
+      "clarity": 29.2,
+      "progress": 30
+    },
+    "decline-fr": {
+      "tension": 26.7,
+      "clarity": 30.1,
+      "progress": 0
+    }
+  }
+}

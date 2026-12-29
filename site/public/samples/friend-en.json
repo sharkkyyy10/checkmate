@@ -1,0 +1,67 @@
+{
+  "id": "friend-en",
+  "lang": "en",
+  "title": "The friend who cancels",
+  "summary": "Third cancelled dinner in a row, and a joke that lands badly.",
+  "goal": "repair",
+  "names": {
+    "me": "Maya",
+    "them": "Jo"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "So you're not coming tonight. Again.",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "I'm sorry, work ran late and I forgot to text.",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "You always do this. It's like I don't matter.",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "That's not fair. You're overreacting, it's one dinner.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "It's the third one since November. I felt ignored, sitting there with a table for two.",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "I didn't realise it was the third. That must have been embarrassing.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "It was. I miss you, that's why it stings.",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "I miss you too. Things are a mess here and I should have told you.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "“Always” turns one evening into a verdict on the friendship."
+    },
+    {
+      "message": 4,
+      "note": "A number and an “I felt”. Compare the evaluation with the previous message."
+    },
+    {
+      "message": 5,
+      "note": "An acknowledgement. The door is open again."
+    }
+  ]
+}

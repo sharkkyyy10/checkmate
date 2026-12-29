@@ -1,1 +1,88 @@
-{ "samples": [] }
+{
+  "samples": [
+    {
+      "id": "deposit-en",
+      "lang": "en",
+      "title": "The missing deposit",
+      "summary": "A landlord sits on a deposit and blames wear and tear.",
+      "goal": "refund"
+    },
+    {
+      "id": "deposit-fr",
+      "lang": "fr",
+      "title": "La caution qui n'arrive pas",
+      "summary": "Un propriétaire retarde le remboursement du dépôt de garantie.",
+      "goal": "refund"
+    },
+    {
+      "id": "friend-en",
+      "lang": "en",
+      "title": "The friend who cancels",
+      "summary": "Third cancelled dinner in a row, and a joke that lands badly.",
+      "goal": "repair"
+    },
+    {
+      "id": "friend-fr",
+      "lang": "fr",
+      "title": "L'amie qui annule toujours",
+      "summary": "Une amie annule encore, et le ton monte des deux côtés.",
+      "goal": "repair"
+    },
+    {
+      "id": "salary-en",
+      "lang": "en",
+      "title": "The raise conversation",
+      "summary": "Asking for a raise after taking on a colleague's work.",
+      "goal": "deal"
+    },
+    {
+      "id": "salary-fr",
+      "lang": "fr",
+      "title": "La demande d'augmentation",
+      "summary": "Négocier une augmentation après une année de résultats solides.",
+      "goal": "deal"
+    },
+    {
+      "id": "refund-en",
+      "lang": "en",
+      "title": "The parcel that never came",
+      "summary": "An online order is lost and support answers with scripts.",
+      "goal": "refund"
+    },
+    {
+      "id": "refund-fr",
+      "lang": "fr",
+      "title": "Le vélo d'occasion",
+      "summary": "Un vélo vendu « comme neuf » arrive avec un frein cassé.",
+      "goal": "refund"
+    },
+    {
+      "id": "boundary-en",
+      "lang": "en",
+      "title": "Calls after ten",
+      "summary": "A parent who calls late, and guilt when the phone goes unanswered.",
+      "goal": "boundary"
+    },
+    {
+      "id": "boundary-fr",
+      "lang": "fr",
+      "title": "Le collègue du dimanche",
+      "summary": "Des messages de travail tous les dimanches, et la pression qui va avec.",
+      "goal": "boundary"
+    },
+    {
+      "id": "decline-en",
+      "lang": "en",
+      "title": "The weekend favour",
+      "summary": "A friend asks for help moving house, for the fourth time this year.",
+      "goal": "decline"
+    },
+    {
+      "id": "decline-fr",
+      "lang": "fr",
+      "title": "Le prêt à un cousin",
+      "summary": "Un cousin demande encore de l'argent, avec insistance.",
+      "goal": "decline"
+    }
+  ]
+}

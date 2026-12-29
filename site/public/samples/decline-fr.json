@@ -1,0 +1,67 @@
+{
+  "id": "decline-fr",
+  "lang": "fr",
+  "title": "Le prêt à un cousin",
+  "summary": "Un cousin demande encore de l'argent, avec insistance.",
+  "goal": "decline",
+  "names": {
+    "me": "Sofia",
+    "them": "Malik"
+  },
+  "messages": [
+    {
+      "speaker": "them",
+      "text": "Salut cousine, tu peux me prêter 500 € ? C'est urgent.",
+      "time": 0
+    },
+    {
+      "speaker": "me",
+      "text": "Salut Malik. Tu ne m'as pas encore rendu les 200 € de mars.",
+      "time": 7
+    },
+    {
+      "speaker": "them",
+      "text": "Je te rembourse tout le mois prochain, promis.",
+      "time": 19
+    },
+    {
+      "speaker": "me",
+      "text": "Je sais pas trop, c'est un peu compliqué.",
+      "time": 114
+    },
+    {
+      "speaker": "them",
+      "text": "Après tout ce que j'ai fait pour toi ? Un vrai ami dirait oui.",
+      "time": 123
+    },
+    {
+      "speaker": "me",
+      "text": "Je sais que c'est dur en ce moment.",
+      "time": 154
+    },
+    {
+      "speaker": "them",
+      "text": "Alors dis juste oui. Décide maintenant.",
+      "time": 168
+    },
+    {
+      "speaker": "me",
+      "text": "Laisse-moi réfléchir.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 1,
+      "note": "Un fait précis, sans reproche."
+    },
+    {
+      "message": 4,
+      "note": "Culpabilisation. L'aide passée n'est pas une dette."
+    },
+    {
+      "message": 7,
+      "note": "Le report prolonge la pression. Un non clair et chaleureux la termine."
+    }
+  ]
+}

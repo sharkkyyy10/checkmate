@@ -1,0 +1,67 @@
+{
+  "id": "deposit-en",
+  "lang": "en",
+  "title": "The missing deposit",
+  "summary": "A landlord sits on a deposit and blames wear and tear.",
+  "goal": "refund",
+  "names": {
+    "me": "Sam",
+    "them": "Mr Hale"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "Hi Mr Hale, I moved out on 3 October and I still haven't received my deposit of £950.",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "There were marks on the wall. I'll look into it.",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "The check-out inventory says the walls were in good condition. Could you tell me which marks you mean?",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "Look, it's company policy to keep something for repainting. Everyone does it.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "You always do this! You never answer a straight question!!",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "Calm down. It's only money.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "It's my money. I need it for my new place.",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "I'm busy this week. We'll see.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "A document and a question: the strongest move in the thread."
+    },
+    {
+      "message": 4,
+      "note": "Two absolutes in one line. The facts disappear and tension jumps."
+    },
+    {
+      "message": 5,
+      "note": "Minimising. It invites a fight about tone instead of the deposit."
+    }
+  ]
+}

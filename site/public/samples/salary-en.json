@@ -1,0 +1,67 @@
+{
+  "id": "salary-en",
+  "lang": "en",
+  "title": "The raise conversation",
+  "summary": "Asking for a raise after taking on a colleague's work.",
+  "goal": "deal",
+  "names": {
+    "me": "Priya",
+    "them": "Daniel"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "Hi Daniel, do you have ten minutes this week to talk about my pay?",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "Sure. What did you have in mind?",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "I guess I was wondering if maybe there's a bit of room, no pressure.",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "Budgets are tight. It depends on the next quarter.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "I understand. Since May I've run the Lyon account as well as my own, and renewals went up 18%.",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "That's true, and I appreciate it. I can't promise anything though.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "I'd like to move from 41k to 46k. What would you need to see to support that?",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "Let me check with finance. I'll get back to you.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "Four hedges in one sentence. There is nothing here to say yes to."
+    },
+    {
+      "message": 4,
+      "note": "Acknowledge, then evidence with a number."
+    },
+    {
+      "message": 6,
+      "note": "A clear figure and an open question. Now it needs a date."
+    }
+  ]
+}

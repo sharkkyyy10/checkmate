@@ -1,0 +1,67 @@
+{
+  "id": "salary-fr",
+  "lang": "fr",
+  "title": "La demande d'augmentation",
+  "summary": "Négocier une augmentation après une année de résultats solides.",
+  "goal": "deal",
+  "names": {
+    "me": "Karim",
+    "them": "Mme Roche"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "Bonjour Mme Roche, j'aimerais faire le point sur mon salaire. Avez-vous un moment jeudi ?",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "Bonjour Karim. Jeudi 14h, d'accord.",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "Merci. J'ai formé 3 nouvelles personnes et le délai moyen est passé de 9 à 6 jours.",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "C'est vrai, l'équipe va mieux. Mais les budgets sont serrés.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "Je comprends la contrainte. Je propose un passage à 38 000 € au 1er mars.",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "C'est beaucoup. Je ne peux pas décider seule.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "Et si on prévoyait une première étape à 36 000 €, puis un point en septembre ?",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "Ça me paraît plus réaliste. Je regarde avec la direction.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "Deux chiffres vérifiables valent mieux que dix adjectifs."
+    },
+    {
+      "message": 6,
+      "note": "Un compromis en deux temps : la porte reste ouverte."
+    },
+    {
+      "message": 7,
+      "note": "Presque un oui. Demandez une date de réponse."
+    }
+  ]
+}

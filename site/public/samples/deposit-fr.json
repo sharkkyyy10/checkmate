@@ -1,0 +1,67 @@
+{
+  "id": "deposit-fr",
+  "lang": "fr",
+  "title": "La caution qui n'arrive pas",
+  "summary": "Un propriétaire retarde le remboursement du dépôt de garantie.",
+  "goal": "refund",
+  "names": {
+    "me": "Inès",
+    "them": "M. Morel"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "Bonjour M. Morel, j'ai rendu les clés le 12 septembre et je n'ai pas reçu mon dépôt de garantie de 780 €.",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "Bonjour. Il y a des frais de ménage. Je reviens vers vous.",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "L'état des lieux de sortie indique que l'appartement était propre. Pouvez-vous m'envoyer la facture de ménage ?",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "C'est la procédure. Tout le monde le fait.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "Je comprends que vous ayez des frais, mais je n'ai vu aucune facture.",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "Je n'ai pas le temps cette semaine.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "Vous vous en fichez, c'est ça ? C'est votre faute si je suis à découvert !!",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "Calmez-vous. On verra lundi.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "Une pièce écrite et une demande précise : la conversation avance."
+    },
+    {
+      "message": 6,
+      "note": "Le reproche remplace la demande. La tension monte et la date se perd."
+    },
+    {
+      "message": 7,
+      "note": "« Lundi » est une ouverture. C'est le moment de la fixer par écrit."
+    }
+  ]
+}

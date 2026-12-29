@@ -1,0 +1,67 @@
+{
+  "id": "refund-en",
+  "lang": "en",
+  "title": "The parcel that never came",
+  "summary": "An online order is lost and support answers with scripts.",
+  "goal": "refund",
+  "names": {
+    "me": "Alex",
+    "them": "Support"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "Hello, order #48213 was due on 2 December and it never arrived. I paid $129.",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "Thank you for contacting us. Your parcel is in transit.",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "The tracking has not moved since 28 November. Can you check with the carrier?",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "We understand your frustration. Please wait 14 more days.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "This is RIDICULOUS. Refund me right now or else!!!",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "We're sorry you feel that way. Per our policy we have to wait.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "I'd like a refund of $129 to my card by 20 December, please.",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "I understand. Let me check with my supervisor.",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 0,
+      "note": "Order number, date and amount in the first line. Perfect opening."
+    },
+    {
+      "message": 4,
+      "note": "Capitals and a threat. Support can now answer the tone, not the problem."
+    },
+    {
+      "message": 6,
+      "note": "Same request, with an amount and a date. Calm and hard to dodge."
+    }
+  ]
+}

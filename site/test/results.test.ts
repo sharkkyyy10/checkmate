@@ -1,0 +1,58 @@
+// results/engine.json holds every engine number quoted in the README and on the site.
+// `npm run results` rewrites it; the normal run fails if the engine no longer matches it.
+import { readFileSync, writeFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { evaluate } from "../src/engine/eval.ts";
+import { ENTRIES } from "../src/engine/lexicon.ts";
+import { SAMPLES } from "./samples.ts";
+
+const FILE = new URL("../../results/engine.json", import.meta.url);
+const TOLERANCE = 2;
+type Scores = { tension: number; clarity: number; progress: number };
+interface Results {
+  lexicon: { en: number; fr: number };
+  samples: Record<string, Scores>;
+}
+
+const round = (value: number) => Math.round(value * 10) / 10;
+
+function measure(): Results {
+  const samples: Record<string, Scores> = {};
+  for (const sample of SAMPLES) {
+    const { tension, clarity, progress } = evaluate(sample.messages, sample.goal, sample.lang);
+    samples[sample.id] = {
+      tension: round(tension.score),
+      clarity: round(clarity.score),
+      progress: round(progress.score),
+    };
+  }
+  return { lexicon: { en: ENTRIES.en.length, fr: ENTRIES.fr.length }, samples };
+}
+
+const current = measure();
+if (process.env.UPDATE_RESULTS) writeFileSync(FILE, `${JSON.stringify(current, null, 2)}\n`);
+const stored = JSON.parse(readFileSync(FILE, "utf8")) as Results;
+
+describe("committed results", () => {
+  it("has 12 samples, six per language", () => {
+    expect(
+      SAMPLES.map((s) => s.lang)
+        .sort()
+        .join(""),
+    ).toBe("en".repeat(6) + "fr".repeat(6));
+    expect(Object.keys(stored.samples)).toEqual(SAMPLES.map((s) => s.id));
+  });
+
+  it.each(SAMPLES.map((s) => s.id))("golden scores for %s stay within ±2", (id) => {
+    for (const name of ["tension", "clarity", "progress"] as const) {
+      const difference = Math.abs(
+        (current.samples[id] as Scores)[name] - (stored.samples[id] as Scores)[name],
+      );
+      expect(difference, name).toBeLessThanOrEqual(TOLERANCE);
+    }
+  });
+
+  it("keeps the lexicon counts current", () => {
+    expect(stored.lexicon).toEqual(current.lexicon);
+  });
+});

@@ -1,0 +1,67 @@
+{
+  "id": "friend-fr",
+  "lang": "fr",
+  "title": "L'amie qui annule toujours",
+  "summary": "Une amie annule encore, et le ton monte des deux côtés.",
+  "goal": "repair",
+  "names": {
+    "me": "Léa",
+    "them": "Nina"
+  },
+  "messages": [
+    {
+      "speaker": "me",
+      "text": "Laisse-moi deviner, tu ne viens plus samedi ?",
+      "time": 0
+    },
+    {
+      "speaker": "them",
+      "text": "Désolée, j'ai un empêchement au travail.",
+      "time": 7
+    },
+    {
+      "speaker": "me",
+      "text": "Comme par hasard. Tu fais toujours passer les autres avant.",
+      "time": 19
+    },
+    {
+      "speaker": "them",
+      "text": "Tu exagères. J'ai pas le temps pour ça.",
+      "time": 114
+    },
+    {
+      "speaker": "me",
+      "text": "Je me suis sentie seule à mon anniversaire, le 8 novembre. Ça m'a blessée.",
+      "time": 123
+    },
+    {
+      "speaker": "them",
+      "text": "Je comprends. Je n'aurais pas dû partir si tôt.",
+      "time": 154
+    },
+    {
+      "speaker": "me",
+      "text": "Merci de me le dire. Tu me manques.",
+      "time": 168
+    },
+    {
+      "speaker": "them",
+      "text": "Tu me manques aussi. On peut trouver un moment ?",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "Sarcasme et généralisation : la réponse sera défensive."
+    },
+    {
+      "message": 4,
+      "note": "Un fait daté et un ressenti. C'est entendable."
+    },
+    {
+      "message": 7,
+      "note": "Une question ouverte. Il manque juste une date."
+    }
+  ]
+}

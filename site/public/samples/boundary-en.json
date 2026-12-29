@@ -1,0 +1,67 @@
+{
+  "id": "boundary-en",
+  "lang": "en",
+  "title": "Calls after ten",
+  "summary": "A parent who calls late, and guilt when the phone goes unanswered.",
+  "goal": "boundary",
+  "names": {
+    "me": "Noor",
+    "them": "Mum"
+  },
+  "messages": [
+    {
+      "speaker": "them",
+      "text": "I called three times last night. Nobody cares about me.",
+      "time": 0
+    },
+    {
+      "speaker": "me",
+      "text": "I was asleep, Mum. I have work at 7am.",
+      "time": 7
+    },
+    {
+      "speaker": "them",
+      "text": "After everything I've done for you, you can't pick up a phone?",
+      "time": 19
+    },
+    {
+      "speaker": "me",
+      "text": "I'm sorry you were alone. I do want to talk to you.",
+      "time": 114
+    },
+    {
+      "speaker": "them",
+      "text": "A good daughter would answer.",
+      "time": 123
+    },
+    {
+      "speaker": "me",
+      "text": "I feel worn out when the phone rings after ten.",
+      "time": 154
+    },
+    {
+      "speaker": "them",
+      "text": "So now I'm a burden. Fine. I won't call anymore.",
+      "time": 168
+    },
+    {
+      "speaker": "me",
+      "text": "That's not what I said. Maybe we could find a better time?",
+      "time": 408
+    }
+  ],
+  "annotations": [
+    {
+      "message": 2,
+      "note": "Guilt: a past favour is used as a debt. You can care and still say no."
+    },
+    {
+      "message": 5,
+      "note": "True and gentle, but there is no limit in it yet."
+    },
+    {
+      "message": 7,
+      "note": "A good question. A day and an hour would make it a boundary."
+    }
+  ]
+}
