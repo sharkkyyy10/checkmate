@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { detectTactics, detectThread, TACTICS } from "../src/engine/manipulation.ts";
 import { allMoves } from "../src/engine/moves.ts";
@@ -21,6 +22,16 @@ describe("labelled phrases", () => {
     expect(tuning.precision).toBeGreaterThanOrEqual(0.9);
     expect(heldOut.precision).toBeGreaterThanOrEqual(0.9);
     expect(heldOut.recall).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it("raises no false alarms on phrases written after the rules, and says how many it misses", () => {
+    const { exam } = measureDetector();
+    expect(exam.phrases).toBeGreaterThanOrEqual(90);
+    expect(exam.precision).toBeGreaterThanOrEqual(0.9);
+    // The README quotes this figure. It is low, and hiding it would mislead people.
+    expect(readFileSync(new URL("../../README.md", import.meta.url), "utf8")).toContain(
+      `| ${Math.round(exam.recall * 100)}% | the same ${exam.phrases} phrases`,
+    );
   });
 });
 

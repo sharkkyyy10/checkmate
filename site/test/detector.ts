@@ -3,8 +3,11 @@ import { detectTactics, type Tactic } from "../src/engine/manipulation.ts";
 import type { Lang } from "../src/engine/types.ts";
 
 export interface Phrase {
-  /** "tuning" phrases guided the rules. "heldOut" phrases were written before the first run and never tuned on. */
-  readonly split: "tuning" | "heldOut";
+  /**
+   * "tuning" phrases guided the rules. "heldOut" phrases tested the first version and have guided the rules since.
+   * "exam" phrases were written after the rules were frozen. Never tune on them: write a new exam instead.
+   */
+  readonly split: "tuning" | "heldOut" | "exam";
   readonly lang: Lang;
   readonly text: string;
   readonly tactic: Tactic | null;
@@ -38,5 +41,6 @@ export function measureDetector() {
   return {
     tuning: score(PHRASES.filter((p) => p.split === "tuning")),
     heldOut: score(PHRASES.filter((p) => p.split === "heldOut")),
+    exam: score(PHRASES.filter((p) => p.split === "exam")),
   };
 }

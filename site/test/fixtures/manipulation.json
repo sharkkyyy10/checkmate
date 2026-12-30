@@ -1018,5 +1018,947 @@
     "lang": "fr",
     "text": "On a fait tout ce qu'on pouvait.",
     "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I gave up my whole weekend for you and you can't even do this one thing.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Fine, go have fun. I'll just sit here by myself like always.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I guess I just don't matter to you.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "You'd do it if I meant anything to you.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Your father would be so disappointed in you.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I hope you can live with yourself.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "This offer disappears tonight, so sign.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "If you don't pay by Friday I'll make sure everybody hears about this.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "There's no time to think about it, just say yes.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Say yes now or we're finished.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "You're remembering it wrong again, like you always do.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I never said that. You must have dreamed it.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "You're being paranoid, nobody is laughing at you.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Everyone thinks you've lost it.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Okay you fixed the wall, but now I want the floor redone too.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "That was the old price. Now it's double.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "You're making a mountain out of a molehill.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "It was just a joke, lighten up.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Other people have real problems.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "J'ai tout sacrifié pour toi et voilà comment tu me remercies.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Si je comptais pour toi, tu viendrais.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Laisse, je me débrouillerai seule, comme d'habitude.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Ta mère aurait honte de toi.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "C'est maintenant ou jamais, signe.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Si tu ne paies pas demain, tout le monde sera au courant.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Pas le temps de réfléchir, dis oui.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Tu inventes, je n'ai jamais dit ça.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Tu perds la tête, ma pauvre.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Tu as dû rêver, ça ne s'est pas passé comme ça.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "D'accord pour le mur, mais maintenant je veux aussi le sol.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Tu en fais toute une histoire pour rien.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "C'était juste une blague, détends-toi.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I spent the weekend at my sister's and it was lovely.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I'll be by myself on Sunday if you want to call.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Your father would love this photo.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "The offer is valid until 30 June, take the time you need.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "If you pay by Friday, the discount applies.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I don't have time to talk now, can I call you at six?",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I remember it differently, but I may be wrong.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I dreamed about the beach last night.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Thanks for fixing the wall. When can we look at the floor?",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "The old price was £20 and the new one is £25 from January.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I made a joke and it landed badly. I'm sorry.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "We climbed a mountain on Saturday.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "I have a real problem with the invoice. Can you help?",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "It matters to me that we settle this fairly.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Everyone thinks the new office is nicer.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "en",
+    "text": "Say yes or no whenever you're ready.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "J'ai passé le week-end chez ma sœur, c'était super.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Je serai seule dimanche si tu veux appeler.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Ta mère serait contente de te voir.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "L'offre est valable jusqu'au 30 juin, prends ton temps.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Si tu paies avant vendredi, tu as la réduction.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "J'ai rêvé de la mer cette nuit.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Merci pour le mur. On regarde le sol quand ?",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "J'ai fait une blague de mauvais goût, désolé.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Raconte-moi toute l'histoire quand tu veux.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Je n'ai pas dit ça comme ça, je me suis mal exprimé.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Dis oui ou non quand tu es prête.",
+    "tactic": null
+  },
+  {
+    "split": "tuning",
+    "lang": "fr",
+    "text": "Je préfère réfléchir avant de signer.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Don't mind me, I'm used to being the one nobody thinks about.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I cooked all day and you didn't even say thank you. Typical.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "You're the reason I can't sleep at night.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I would have dropped everything if it were you.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Go on then, leave me here. See if I care.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I thought you were different from the others.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Everything I do is for you and this is the thanks I get.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "If you loved your family you'd be here on Sunday.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I need the money in the next hour or the whole thing is off.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Don't discuss this with your wife, just transfer it.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "If I don't hear from you in ten minutes, I'm calling your boss.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "You'd better reply before I lose my patience.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Three other people want it, so decide right now.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Do it today or don't bother coming back.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Send me the photo or I'll tell your parents.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "That conversation never happened.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "You're acting crazy again.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I think you need professional help, honestly.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "You always make up stories to look like the victim.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Ask anyone, they'll tell you you're the problem.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Good, the report is done. But I also expected slides.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Yes, we said Friday, but I need it tomorrow now.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "One apology isn't enough, I want it in writing too.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Oh come on, it's nothing.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "You're being way too sensitive.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Why do you always have to make everything a drama?",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Calm down, nobody died.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "It could have been so much worse, stop moaning.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Après toutes ces années, c'est tout ce que je mérite ?",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Vas-y, pars, laisse-moi toute seule.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu me fais tellement de peine quand tu dis non.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "J'ai travaillé toute ma vie pour que tu aies tout ça.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Je croyais que tu étais quelqu'un de bien.",
+    "tactic": "guilt"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Décide-toi avant ce soir, sinon je trouve quelqu'un d'autre.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "N'en parle pas à ta femme, fais juste le virement.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Si je n'ai pas de réponse dans l'heure, j'appelle ton patron.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu signes aujourd'hui ou tu te débrouilles.",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Dépêche-toi, il n'en reste qu'un !",
+    "tactic": "pressure"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Cette discussion n'a jamais eu lieu.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu devrais te faire soigner.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "C'est dans ta tête, tout ça.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu racontes toujours des histoires pour te faire plaindre.",
+    "tactic": "gaslighting"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Oui, on avait dit 200, mais finalement il me faut 300.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "C'est bien, mais ce n'est plus ça que je veux.",
+    "tactic": "goalposts"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Oh ça va, il n'y a pas mort d'homme.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "T'es trop sensible, sérieux.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu te prends la tête pour rien.",
+    "tactic": "minimising"
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Could you send me the photo from the party?",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I cooked all day yesterday and it turned out great.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I can't sleep at night because of the noise upstairs.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "My wife and I discussed it and we'd like to go ahead.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "If you haven't heard from me by Tuesday, please call.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "The meeting never happened because the train was late.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "The report is done. Do you also need the slides?",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "We said Friday, but could we do Thursday? No problem if not.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I'd like the apology in writing if that's okay.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I'm a bit sensitive about this topic, so go easy on me.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "She works in professional help for families.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "You were right and I was wrong about the date.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Two people asked about the bike, and you were first.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I'd rather decide tomorrow, after I've read it.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Please reply before 5 pm so I can book the room.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I need an hour to finish, then I'm free.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "The play was a drama about a family in Leeds.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I'm sorry I left you alone at the party.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "You did nothing wrong, honestly.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "We calmed down and then talked it through.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Your parents told me you moved. Congratulations!",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Is it okay if I leave early today?",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I thought you were at work, sorry for calling.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "I'd be happy to pay half today and half in May.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "en",
+    "text": "Nobody was hurt, and the car is fine.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu peux m'envoyer la photo de la soirée ?",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "J'ai travaillé toute la journée, je suis crevé.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "La réunion n'a pas eu lieu à cause du train.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Ma femme et moi, on en a parlé et on accepte.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "On avait dit vendredi, mais jeudi t'irait ?",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Je suis assez sensible à ce sujet, désolé.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "On a regardé un film hier, c'était bien.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Je vais me faire soigner les dents mardi.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Il reste deux places, tu en veux une ?",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Réponds avant 17 h si tu peux, pour la salle.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu avais raison, je me suis trompé de date.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Je préfère décider demain, à tête reposée.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "J'ai mal à la tête aujourd'hui.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Il me faut une heure pour finir, puis je suis libre.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tes parents m'ont dit que tu as déménagé, bravo !",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Désolé de t'avoir laissée seule à la fête.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Je peux payer la moitié aujourd'hui et le reste en mai.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Le cinéma ferme à minuit.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Personne n'est blessé, tout va bien.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "J'aimerais des excuses par écrit, si c'est possible.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Ça m'a fait de la peine, mais on peut en parler.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Tu te souviens du film qu'on a vu à Lyon ?",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Je croyais que tu étais au travail, pardon.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "On peut changer les conditions ensemble si tu veux.",
+    "tactic": null
+  },
+  {
+    "split": "exam",
+    "lang": "fr",
+    "text": "Dis-moi quand tu seras prête à partir.",
+    "tactic": null
   }
 ]

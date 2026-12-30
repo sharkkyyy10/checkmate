@@ -63,14 +63,18 @@ browser checks a proof of that from the other, and a receipt lets a mediator che
 
 | What | Result | Test data |
 | --- | --- | --- |
-| Manipulation flags that are right (precision) | 100% | 80 phrases kept out of tuning |
-| Manipulative phrases that get flagged (recall) | 85% | the same 80 phrases |
+| Manipulation flags that are right (precision) | 100% | 97 phrases written after the rules were frozen |
+| Manipulative phrases that get flagged (recall) | 19% | the same 97 phrases, 47 of them manipulative |
 | First suggestion stays first when all weights are changed at random (median) | 82% | 12 sample conversations, 200 altered models each |
 | Screenshot messages given to the right person | 100% | 6 drawn screenshots, 29 messages |
 | Screenshot characters read correctly | 100% | the same screenshots |
 
 In 3 of the 12 samples the first suggestion stays first in less than 60% of the altered models. The page then calls it a
 close call.
+
+The detector knows fixed turns of phrase. When it speaks up it is usually right, but it misses most manipulation that is
+only implied or worded in a new way. An earlier version of this page said 85%. That test set was too close to the rules,
+so a new one replaced it.
 
 The project's author wrote the phrases and the tests draw the screenshots, so expect lower figures on real chats. The files are in
 [results/](results), and the tests fail if the code stops matching them.
@@ -80,7 +84,8 @@ The project's author wrote the phrases and the tests draw the screenshots, so ex
 - The predictions are rules of thumb with hand-set numbers. They haven't been tested on real people. The stress test shows
   whether the advice depends on those numbers, not whether it is right.
 - Word lists miss irony, inside jokes and context. A quiet insult can score as calm.
-- A manipulation flag is about a phrase, not about a person.
+- A manipulation flag is about a phrase, not about a person. **No flag doesn't mean no manipulation**: most of it goes
+  unnoticed.
 - Real screenshots are harder than the drawn ones, above all with patterned backgrounds. Check the transcript.
 - The deal room expects both sides to use the real page, and its code hasn't had an independent security audit.
 - Checkmate doesn't give legal advice or therapy. If someone frightens or controls you, talk to a person or a local

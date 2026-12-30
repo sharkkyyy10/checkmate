@@ -1,5 +1,6 @@
 import { messageFeatures } from "./features.ts";
 import type { Hit } from "./lexicon.ts";
+import { PHRASINGS } from "./tactics.ts";
 import { fold } from "./text.ts";
 import type { Lang, Message, Span } from "./types.ts";
 
@@ -49,70 +50,6 @@ const REPHRASE: Readonly<Record<Lang, Record<Tactic, string>>> = {
   },
 };
 
-/** Tactics that need more than a fixed phrase. Matched on folded text of the same length. */
-const PATTERNS: Record<Lang, ReadonlyArray<readonly [Tactic, RegExp]>> = {
-  en: [
-    [
-      "guilt",
-      /\b(?:a|any) (?:real|true|good|decent|loving) (?:friend|mother|father|parent|partner|husband|wife|son|daughter|brother|sister|person) (?:would|wouldn't|doesn't)\b/g,
-    ],
-    ["guilt", /\bif you (?:really |truly |actually )?(?:loved|cared|respected|valued)\b/g],
-    ["guilt", /\bafter (?:everything|all) (?:that )?(?:i|we)(?:'ve| have)? (?:did|done|given|sacrificed)\b/g],
-    [
-      "gaslighting",
-      /\byou(?:'re| are) (?:just |always |clearly |totally )?(?:imagining|making (?:it|this|that|things) up|delusional|paranoid|hysterical)\b/g,
-    ],
-    [
-      "gaslighting",
-      /\b(?:no one|nobody|everyone)(?: else)? (?:else )?(?:thinks|knows|agrees|says) (?:that )?you(?:'re| are)\b/g,
-    ],
-    [
-      "pressure",
-      /\b(?:answer|decide|sign|reply|pay|choose|refund)(?: me| it| up)? (?:right )?(?:now|immediately)\b/g,
-    ],
-    [
-      "pressure",
-      /\b(?:or|unless you do,?) (?:i'll|i will|i'm going to) (?:tell everyone|leave you|post|call the)\b/g,
-    ],
-    [
-      "goalposts",
-      /\b(?:that's|that is|it's|it is) (?:not|no longer) enough (?:any ?more|now)\b|\bthat was before\b|\b(?:the )?(?:rules|terms|conditions|deal) (?:have |has )?changed\b/g,
-    ],
-    [
-      "goalposts",
-      /\b(?:but |and |ok(?:ay)?,? )now (?:i|you|we) (?:also |'ll also )?(?:need|want|have to)\b|\bactually,? (?:i|you|we) also (?:need|want|have to)\b/g,
-    ],
-  ],
-  fr: [
-    [
-      "guilt",
-      /\b(?:un|une) (?:vraie?|bon|bonne) (?:amie?|mere|pere|parent|mari|femme|fils|fille|frere|soeur|collegue) (?:ferait|dirait|aurait|serait|ne|n')/g,
-    ],
-    ["guilt", /\bsi tu (?:m'aimais|me respectais|tenais (?:a|vraiment)|etais (?:un|une) vraie?)\b/g],
-    ["guilt", /\bapres tout ce (?:que|qu')\s?(?:j'ai|on a|nous avons) (?:fait|donne|sacrifie)\b/g],
-    [
-      "gaslighting",
-      /\b(?:tu|vous) (?:es|etes|deviens|devenez) (?:completement |vraiment |juste )?(?:parano\w*|hysterique|delirante?s?|folle|fou)\b|\btu delires\b|\bvous delirez\b/g,
-    ],
-    [
-      "gaslighting",
-      /\b(?:personne|tout le monde) (?:d'autre )?(?:ne )?(?:pense|sait|dit) que (?:tu|vous)\b/g,
-    ],
-    [
-      "pressure",
-      /\b(?:reponds|repondez|decide|signe|signez|paie|payez|choisis|rembourse)(?:-moi)? (?:maintenant|immediatement|tout de suite)\b/g,
-    ],
-    [
-      "goalposts",
-      /\b(?:ca|ce) (?:ne |n')?(?:suffit plus|est plus (?:suffisant|assez))\b|\bles (?:regles|conditions) ont change\b|\bc'etait avant\b/g,
-    ],
-    [
-      "goalposts",
-      /\b(?:finalement|en fait),? (?:il (?:me )?faut|je veux|tu dois|vous devez) aussi\b|\bmaintenant (?:il (?:me )?faut|je veux|tu dois|vous devez) aussi\b/g,
-    ],
-  ],
-};
-
 /** Lexicon category → tactic, with the weight above which the phrase is a tactic on its own. */
 const FROM_LEXICON: Partial<Record<Hit["category"], readonly [tactic: Tactic, alone: number]>> = {
   guilt: ["guilt", 1.5],
@@ -139,7 +76,7 @@ const DIRECTED: Record<Lang, RegExp> = {
 /** Harmless uses of the same words. Tested against the folded sentence. */
 const HARMLESS: Record<Lang, ReadonlyArray<readonly [Tactic, RegExp]>> = {
   en: [
-    ["pressure", /\b(?:no|not|isn't|nothing) (?:rush|hurry|urgent|that urgent|pressure)\b|\bthere's no\b/],
+    ["pressure", /\b(?:no|not|isn't|nothing) (?:rush|hurry|urgent|that urgent|pressure)\b/],
     [
       "minimising",
       /\b(?:let's|let us|i(?:'ll| will)?|to|we(?: should| can)?|i need to|help(?:s|ed)? me) (?:both |all |just )?(?:calm down|relax|chill out|get over it)\b/,
@@ -191,7 +128,7 @@ export function detectTactics(text: string, lang: Lang): Flag[] {
     const pushed = tactic === "pressure" && hit.category === "pressure" && DIRECTED[lang].test(sentence.text);
     if (hit.weight >= alone || pushed) found.push({ tactic, start: hit.start, end: hit.end });
   }
-  for (const [tactic, pattern] of PATTERNS[lang])
+  for (const [tactic, pattern] of PHRASINGS[lang])
     for (const match of folded.matchAll(pattern))
       found.push({ tactic, start: match.index, end: match.index + match[0].length });
 

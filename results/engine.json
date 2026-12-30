@@ -86,14 +86,19 @@
   },
   "manipulation": {
     "tuning": {
-      "phrases": 90,
+      "phrases": 150,
       "precision": 1,
       "recall": 1
     },
     "heldOut": {
       "phrases": 80,
       "precision": 1,
-      "recall": 0.85
+      "recall": 1
+    },
+    "exam": {
+      "phrases": 97,
+      "precision": 1,
+      "recall": 0.191
     }
   }
 }

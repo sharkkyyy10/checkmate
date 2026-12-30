@@ -105,9 +105,9 @@ moving goalposts and brushing off. A flag comes from a strong lexicon phrase, a 
 order of messages: a condition is set, the other side reports it done, and something more is asked.
 
 Phrases in quotation marks and harmless uses ("I'm at work right now") are skipped. Precision and recall on a labelled
-phrase set are in [`results/engine.json`](../results/engine.json). The `heldOut` part was written before the first run
-and wasn't used to adjust the rules. The same author wrote the rules and the phrases, so expect lower figures on real
-conversations.
+phrase set are in [`results/engine.json`](../results/engine.json). The 97 `exam` phrases were written after the rules
+were frozen and haven't been used to adjust them. Every flag on them was right, but only 19% of the manipulative ones
+were caught: fixed turns of phrase can't see what is only implied. The same author wrote the rules and the phrases.
 
 ## 8. Rehearsal
 
