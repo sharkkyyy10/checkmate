@@ -44,3 +44,30 @@ test("OCR assets are served from our own origin", async ({ request }) => {
     expect((await reply.body()).length).toBeGreaterThan(50_000);
   }
 });
+
+test("every page comes with security headers and can't be framed", async ({ page, request, baseURL }) => {
+  for (const path of ["/", "/deal", "/boot.js"]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["referrer-policy"], path).toBe("no-referrer");
+    expect(headers["strict-transport-security"], path).toContain("max-age=");
+  }
+  await page.route("https://other.test/", (route) =>
+    route.fulfill({ contentType: "text/html", body: `<iframe src="${baseURL}/"></iframe>` }),
+  );
+  await page.goto("https://other.test/");
+  await expect(page.frameLocator("iframe").locator("main")).toHaveCount(0);
+});
+
+test("a script from another version makes the page reload until it works", async ({ page }) => {
+  let broken = 2;
+  await page.route("**/assets/index-*.js", (route) =>
+    broken-- > 0
+      ? route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html>" })
+      : route.continue(),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+  expect(broken).toBeLessThan(0);
+});

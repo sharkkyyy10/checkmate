@@ -161,6 +161,19 @@ done
 curl -fsS "$URL/healthz" | grep -qx "ok" || die "/healthz failed"
 curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" | grep -q "<title>$DISPLAY_NAME" \
   || die "SPA route fallback failed"
+# The edge can serve the previous version for a moment, so the headers get a few tries.
+missing=""
+for _ in $(seq 1 15); do
+  missing=""
+  curl -fsS -o /dev/null -D "$WORK/headers.txt" "$URL/" || missing="(no answer)"
+  for h in "content-security-policy: frame-ancestors 'none'" "x-content-type-options: nosniff" "strict-transport-security:"; do
+    grep -qi "^$h" "$WORK/headers.txt" || missing="$h"
+  done
+  [[ -z "$missing" ]] && break
+  sleep 3
+done
+[[ -z "$missing" ]] || die "security header missing: $missing"
+log "ok security headers"
 for p in $SMOKE_PATHS; do
   size="$(curl -fsS -o /dev/null -w '%{size_download}' "$URL$p")" || die "smoke path $p failed"
   [[ "$size" -gt 0 ]] || die "smoke path $p is empty"

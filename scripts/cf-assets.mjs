@@ -130,7 +130,11 @@ switch (cmd) {
       bindings,
       assets: {
         jwt,
-        config: { html_handling: "auto-trailing-slash", not_found_handling: "single-page-application" },
+        config: {
+          html_handling: "auto-trailing-slash",
+          not_found_handling: "single-page-application",
+          _headers: readFileSync(new URL("../worker/_headers", import.meta.url), "utf8"),
+        },
       },
     };
     writeFileSync(out, JSON.stringify(meta));

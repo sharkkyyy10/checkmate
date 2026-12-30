@@ -3,6 +3,7 @@
 //    This narrows it to same-origin, plus that single endpoint origin when the option is on.
 //    Browsers enforce every policy on the page together, so this can only tighten the rules.
 // 2. Applies the reduced-motion preference and refuses to run inside another site's frame.
+// 3. Reloads when the page and its scripts come from different versions, which can happen right after an update.
 (() => {
   let extra = "";
   try {
@@ -28,4 +29,27 @@
   apply();
   query.addEventListener("change", apply);
   if (window.top !== window.self) root.hidden = true;
+
+  const KEY = "checkmate.reloads";
+  const retry = () => {
+    try {
+      const count = Number(sessionStorage.getItem(KEY) || 0);
+      if (count >= 4) return;
+      sessionStorage.setItem(KEY, String(count + 1));
+      setTimeout(() => location.reload(), 500 * 2 ** count);
+    } catch {
+      // Without storage there is no way to count, and so no safe way to retry.
+    }
+  };
+  addEventListener("error", (event) => event.target instanceof HTMLScriptElement && retry(), true);
+  addEventListener("vite:preloadError", retry);
+  addEventListener("load", () =>
+    setTimeout(() => {
+      try {
+        sessionStorage.removeItem(KEY);
+      } catch {
+        // Nothing was counted.
+      }
+    }, 10_000),
+  );
 })();
