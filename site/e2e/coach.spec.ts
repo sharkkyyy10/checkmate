@@ -156,3 +156,15 @@ test("an own endpoint is opt-in, limited to one origin, and can be forgotten", a
   await expect(page.locator("html")).toHaveAttribute("data-connect", "self");
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
+
+test("the advice says how far to trust it, and the smallest changes can be applied", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/changed all of them at random 200 times/)).toBeVisible();
+  await expect(page.locator(".card").first()).toContainText(/First in \d+% of altered models/);
+  await draft(page).fill("You always ignore me!! Could you return the £950 by 12 March?");
+  const fixes = page.locator(".fixes li");
+  await expect(fixes).toHaveCount(3);
+  const swap = fixes.filter({ hasText: "Change “always” to “often”" });
+  await swap.getByRole("button", { name: "Do it" }).click();
+  await expect(draft(page)).toHaveValue("You often ignore me!! Could you return the £950 by 12 March?");
+});

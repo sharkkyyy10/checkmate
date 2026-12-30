@@ -1,7 +1,6 @@
+import { asMove } from "../engine/edits.ts";
 import { type Evaluation, evaluate } from "../engine/eval.ts";
-import { messageFeatures } from "../engine/features.ts";
-import type { Move } from "../engine/moves.ts";
-import { classifyMove } from "../engine/style.ts";
+import { stressTest } from "../engine/stress.ts";
 import { explore, type Line, type Position, readPosition, suggest } from "../engine/tree.ts";
 import type { AppState } from "./state.ts";
 
@@ -9,6 +8,8 @@ export interface Analysis {
   readonly now: Evaluation;
   readonly position: Position;
   readonly lines: readonly Line[];
+  /** How often each line stays first when the hand-set numbers are changed at random. */
+  readonly holds: readonly number[];
 }
 
 let last: { key: readonly unknown[]; value: Analysis } | undefined;
@@ -18,10 +19,12 @@ export function analyse(state: AppState): Analysis {
   const key = [state.messages, state.goal, state.names.them, state.lang];
   if (last?.key.every((part, i) => part === key[i])) return last.value;
   const position = readPosition(state.messages, state.goal, state.names.them, state.lang);
+  const lines = suggest(position, state.names.them);
   const value = {
     now: evaluate(state.messages, state.goal, state.lang),
     position,
-    lines: suggest(position, state.names.them),
+    lines,
+    holds: stressTest(lines, state.goal),
   };
   last = { key, value };
   return value;
@@ -33,13 +36,5 @@ export function exploreDraft(analysis: Analysis, draft: string): Line | null {
   if (!text) return null;
   const known = analysis.lines.find((l) => l.move.text === text);
   if (known) return known;
-  const { kind, tone } = classifyMove(messageFeatures(text, analysis.position.lang));
-  const move: Move = {
-    id: `${kind}-${tone}`,
-    kind,
-    tone,
-    text,
-    placeholders: text.match(/\[[^\][]+\]/g) ?? [],
-  };
-  return explore(analysis.position, move);
+  return explore(analysis.position, asMove(text, analysis.position.lang));
 }

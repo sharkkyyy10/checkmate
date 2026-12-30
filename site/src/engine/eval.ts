@@ -21,8 +21,13 @@ export interface GoalScore extends Score {
   readonly missing: ReadonlyArray<{ id: string; label: string; points: number }>;
 }
 
+export interface TensionScore extends Score {
+  /** Heat (positive) and cooling (negative) per reason, before they become a 0–100 score. */
+  readonly raw: ReadonlyArray<readonly [id: string, value: number]>;
+}
+
 export interface Evaluation {
-  readonly tension: Score;
+  readonly tension: TensionScore;
   readonly clarity: Score;
   readonly progress: GoalScore;
 }
@@ -53,7 +58,6 @@ export const FOG: Weights = { hedge: 1, stall: 0.4 };
 export const DECAY = 0.75;
 export const WINDOW = 6;
 const COOLING_SHARE = 0.5;
-const TENSION_SCALE = 3;
 const CLARITY_BASE = 35;
 
 const LABELS: Record<string, string> = {
@@ -147,16 +151,24 @@ function share(sum: Sum, points: number): Contribution[] {
 
 const bySize = (a: Contribution, b: Contribution) =>
   Math.abs(b.points) - Math.abs(a.points) || (a.id < b.id ? -1 : 1);
+/** Heat minus cooling as a score. It approaches 100 but never gets there. */
+export const tensionScore = (raw: number) => 100 * saturate(Math.max(0, raw), 3);
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
 
-export function tensionOf(features: readonly Features[]): Score {
+export function tensionOf(features: readonly Features[]): TensionScore {
   const age = ages(features, (f) => f.counts.ultimatum > 0);
   const heat = weigh(features, age, HEAT);
   const cool = weigh(features, age, COOL);
-  const toScore = (raw: number) => 100 * saturate(Math.max(0, raw), TENSION_SCALE);
-  const hot = toScore(heat.total);
-  const score = toScore(heat.total - COOLING_SHARE * cool.total);
-  return { score, contributions: [...share(heat, hot), ...share(cool, score - hot)].sort(bySize) };
+  const hot = tensionScore(heat.total);
+  const score = tensionScore(heat.total - COOLING_SHARE * cool.total);
+  return {
+    score,
+    contributions: [...share(heat, hot), ...share(cool, score - hot)].sort(bySize),
+    raw: [
+      ...[...heat.parts].map(([id, part]) => [id, part.value] as const),
+      ...[...cool.parts].map(([id, part]) => [id, -COOLING_SHARE * part.value] as const),
+    ],
+  };
 }
 
 export function clarityOf(features: readonly Features[]): Score {
@@ -202,6 +214,7 @@ export function evaluate(messages: readonly Message[], goal: GoalId, lang?: Lang
 }
 
 /** The single number the futures tree maximises. */
+export const TENSION_PENALTY = 0.6;
 export function utility(evaluation: Evaluation): number {
-  return evaluation.progress.score - 0.6 * evaluation.tension.score;
+  return evaluation.progress.score - TENSION_PENALTY * evaluation.tension.score;
 }

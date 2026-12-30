@@ -1,9 +1,11 @@
 import { forgetEndpoint, loadEndpoint, saveEndpoint } from "../byo/endpoint.ts";
 import { lostPlaceholders, rephrase } from "../byo/rephrase.ts";
+import { bestEdits } from "../engine/edits.ts";
 import { applyRephrase, detectTactics } from "../engine/manipulation.ts";
 import { MOVE_NAMES } from "../engine/moves.ts";
-import { principalLine } from "../engine/tree.ts";
-import { analyse } from "./analysis.ts";
+import { TRIALS } from "../engine/stress.ts";
+import { type Line, principalLine } from "../engine/tree.ts";
+import { analyse, exploreDraft } from "./analysis.ts";
 import { RESPONSE_NAMES } from "./board.ts";
 import { flagNote } from "./decorate.ts";
 import { field, h } from "./dom.ts";
@@ -11,50 +13,75 @@ import type { Store } from "./state.ts";
 
 const SHOWN = 6;
 
+const change = (value: number) => `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(0)}`;
+const percent = (share = 0) => `${Math.round(share * 100)}%`;
+
+/** Says how far to trust the first suggestion, given that nobody measured the engine's weights. */
+function stability(lines: readonly Line[], holds: readonly number[]): Array<Node | string> {
+  const [first] = lines;
+  const share = holds[0] ?? 0;
+  if (!first || lines.length < 2) return [];
+  const rival = holds.indexOf(Math.max(...holds.slice(1)), 1);
+  const other = lines[rival] ? MOVE_NAMES[lines[rival].move.kind] : "";
+  return [
+    h(
+      "b",
+      {},
+      share >= 0.8
+        ? "This advice holds up. "
+        : share >= 0.6
+          ? "This advice mostly holds up. "
+          : "This is a close call. ",
+    ),
+    `The engine's weights are hand-set, so we changed all of them at random ${TRIALS} times. “${MOVE_NAMES[first.move.kind]}” still came first in ${percent(share)}${share >= 0.8 ? "." : `, and “${other}” in ${percent(holds[rival])}.`}`,
+  ];
+}
+
 /** Suggested moves, best line first. Choosing one copies it into the draft. */
 export function moveCards(store: Store): HTMLElement {
-  const root = h("ol", { class: "cards" });
+  const list = h("ol", { class: "cards" });
+  const verdict = h("p", {});
   const draw = () => {
     const state = store.get();
     if (state.editing) return;
-    root.replaceChildren(
-      ...analyse(state)
-        .lines.slice(0, SHOWN)
-        .map(({ move, tree, value }, i) => {
-          const answer = principalLine(tree)[1];
-          return h(
-            "li",
-            {},
+    const { lines, holds } = analyse(state);
+    verdict.replaceChildren(...stability(lines, holds));
+    list.replaceChildren(
+      ...lines.slice(0, SHOWN).map(({ move, tree, value }, i) => {
+        const answer = principalLine(tree)[1];
+        return h(
+          "li",
+          {},
+          h(
+            "button",
+            {
+              type: "button",
+              class: "card",
+              attrs: { "aria-pressed": String(state.draft === move.text) },
+              on: { click: () => store.set({ draft: move.text }) },
+            },
             h(
-              "button",
-              {
-                type: "button",
-                class: "card",
-                attrs: { "aria-pressed": String(state.draft === move.text) },
-                on: { click: () => store.set({ draft: move.text }) },
-              },
-              h(
-                "span",
-                { class: "card-head" },
-                h("b", {}, `${i + 1}. ${MOVE_NAMES[move.kind]}`),
-                h("span", {}, move.tone),
-              ),
-              h("span", { class: "card-text" }, move.text),
-              h(
-                "span",
-                { class: "card-foot" },
-                answer?.response
-                  ? `Likeliest answer: ${RESPONSE_NAMES[answer.response].toLowerCase()}. Line value ${value.toFixed(0)}`
-                  : "",
-              ),
+              "span",
+              { class: "card-head" },
+              h("b", {}, `${i + 1}. ${MOVE_NAMES[move.kind]}`),
+              h("span", {}, move.tone),
             ),
-          );
-        }),
+            h("span", { class: "card-text" }, move.text),
+            h(
+              "span",
+              { class: "card-foot" },
+              answer?.response
+                ? `Likeliest answer: ${RESPONSE_NAMES[answer.response].toLowerCase()}. Line value ${value.toFixed(0)}. First in ${percent(holds[i])} of altered models`
+                : "",
+            ),
+          ),
+        );
+      }),
     );
   };
   store.subscribe(draw);
   draw();
-  return root;
+  return h("div", { class: "stack" }, verdict, list);
 }
 
 function endpointSettings(): HTMLElement {
@@ -126,6 +153,7 @@ function endpointSettings(): HTMLElement {
 export function composer(store: Store, onRehearse: (draft: string) => void): HTMLElement {
   const endpoint = loadEndpoint();
   const notes = h("div", { class: "stack", attrs: { "aria-live": "polite" } });
+  const fixes = h("div", { class: "stack fixes" });
   const holes = h("p", { class: "note" });
   const status = h("p", { class: "note", attrs: { role: "status" } });
   const input = h("textarea", { rows: 4 });
@@ -142,6 +170,27 @@ export function composer(store: Store, onRehearse: (draft: string) => void): HTM
     notes.replaceChildren(
       ...detectTactics(draft, lang).map((flag) =>
         flagNote(flag, () => store.set({ draft: applyRephrase(draft, flag) })),
+      ),
+    );
+    const { editing } = store.get();
+    const analysis = analyse(store.get());
+    const line = editing ? null : exploreDraft(analysis, draft);
+    const edits = line ? bestEdits(analysis.position, line) : [];
+    fixes.hidden = edits.length === 0;
+    fixes.replaceChildren(
+      h("h3", {}, "Smallest changes that help"),
+      h(
+        "ul",
+        {},
+        ...edits.map((edit) =>
+          h(
+            "li",
+            {},
+            h("span", {}, edit.label),
+            h("span", { class: "note" }, `Tension ${change(edit.tension)}, line value ${change(edit.gain)} `),
+            h("button", { type: "button", on: { click: () => store.set({ draft: edit.text }) } }, "Do it"),
+          ),
+        ),
       ),
     );
   };
@@ -182,6 +231,7 @@ export function composer(store: Store, onRehearse: (draft: string) => void): HTM
     field("Your draft", input, "Edit freely. The scores, warnings and futures follow what you type."),
     holes,
     notes,
+    fixes,
     h(
       "div",
       { class: "row" },

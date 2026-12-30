@@ -49,6 +49,8 @@ export interface TreeNode extends SearchNode {
   readonly kind?: MoveKind;
   readonly tone?: Tone;
   readonly response?: ResponseClass;
+  /** For my moves that were searched further: how the answers were predicted. */
+  readonly prediction?: Prediction;
   readonly evaluation: Evaluation;
   readonly value: number;
   readonly children: readonly TreeNode[];
@@ -189,6 +191,7 @@ function mine(
     kind: move.kind,
     tone: move.tone,
     probability: 1,
+    ...(children.length > 0 && { prediction }),
     evaluation,
     children,
   });

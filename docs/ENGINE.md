@@ -76,7 +76,29 @@ contain stays a `[placeholder]` for you to fill in. Moves that make no sense yet
 The probabilities are hand-set starting points, not measurements of real people. Read them as "more likely" and "less
 likely".
 
-## 5. Manipulation flags
+## 5. The stress test
+
+Nobody has measured the weights above, so the page tests how much its advice depends on them. It builds 200 altered
+models. In each one:
+
+- every heat, cooling and goal weight, and the 0.6 tension penalty, is multiplied by a random factor between 1/1.5 and 1.5;
+- every entry of the response table moves by up to ±0.5 log-odds.
+
+The page then counts how often each suggestion comes first. Suggestions within 0.05 points of each other share the win.
+At 80% or more it says the advice holds up, from 60% that it mostly does, and below that it is a close call.
+
+The other person's real behaviour in the thread isn't altered, and neither are the word lists, the shape of the formulas
+or the moves in each tree. So a high share means “not an accident of these weights”. It doesn't mean “right”. The idea
+builds on [stochastic multicriteria acceptability analysis](https://arxiv.org/pdf/2304.06650), which ranks options under
+random weights.
+
+## 6. Smallest changes
+
+For your own draft, the page tries single edits: a softer word for “always” and “never”, one punctuation mark for
+several, lower case for shouting, or leaving out one heated sentence. Each edited draft gets a full search. The page shows
+up to three that raise the line value by at least 0.5 and don't raise tension.
+
+## 7. Manipulation flags
 
 Five tactics are flagged in both sides' messages and in your draft: guilt-tripping, pressure, gaslighting phrases,
 moving goalposts and brushing off. A flag comes from a strong lexicon phrase, a pattern, or, for goalposts, from the
@@ -87,7 +109,7 @@ phrase set are in [`results/engine.json`](../results/engine.json). The `heldOut`
 and wasn't used to adjust the rules. The same author wrote the rules and the phrases, so expect lower figures on real
 conversations.
 
-## 6. Rehearsal
+## 8. Rehearsal
 
 Your draft is read as the closest move, the response model above gives the probabilities, and a random generator seeded
 with the thread and the draft picks the answer. The same draft gets the same answer; "another outcome" draws again.

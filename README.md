@@ -16,6 +16,10 @@ works in English and French, runs in your browser and explains every score.
   score.
 - **Looks ahead.** For each reply, it shows the three likeliest answers, your three best follow-ups and three answers to
   each of those.
+- **Says how far to trust it.** It changes all its own hand-set weights at random 200 times and tells you how often its
+  advice stays the same.
+- **Finds the smallest fix.** It tries single edits to your draft, such as dropping one sentence, and shows the ones that
+  help most.
 - **Lets you rehearse.** The engine answers in a style based on the other person's messages, and you can rewind any move.
 - **Flags manipulation on both sides.** Guilt-tripping, pressure, gaslighting phrases and moving goalposts are marked in
   their messages and in your own draft, each with a healthier wording.
@@ -61,15 +65,20 @@ browser checks a proof of that from the other, and a receipt lets a mediator che
 | --- | --- | --- |
 | Manipulation flags that are right (precision) | 100% | 80 phrases kept out of tuning |
 | Manipulative phrases that get flagged (recall) | 85% | the same 80 phrases |
+| First suggestion stays first when all weights are changed at random (median) | 82% | 12 sample conversations, 200 altered models each |
 | Screenshot messages given to the right person | 100% | 6 drawn screenshots, 29 messages |
 | Screenshot characters read correctly | 100% | the same screenshots |
+
+In 3 of the 12 samples the first suggestion stays first in less than 60% of the altered models. The page then calls it a
+close call.
 
 The project's author wrote the phrases and the tests draw the screenshots, so expect lower figures on real chats. The files are in
 [results/](results), and the tests fail if the code stops matching them.
 
 ## Honest limits
 
-- The predictions are rules of thumb with hand-set numbers. They haven't been tested on real people.
+- The predictions are rules of thumb with hand-set numbers. They haven't been tested on real people. The stress test shows
+  whether the advice depends on those numbers, not whether it is right.
 - Word lists miss irony, inside jokes and context. A quiet insult can score as calm.
 - A manipulation flag is about a phrase, not about a person.
 - Real screenshots are harder than the drawn ones, above all with patterned backgrounds. Check the transcript.
@@ -101,6 +110,8 @@ dispute.
   proofs like those of [RFC 9497](https://www.rfc-editor.org/rfc/rfc9497).
 - [Cursive](https://github.com/cursive-team) built private-overlap demos for consumers before this, including one for
   salaries.
+- The stress test builds on [stochastic multicriteria acceptability analysis](https://arxiv.org/pdf/2304.06650), which
+  ranks options under random weights.
 - The fair pick builds on classical fair-division rules and on
   [Nash's bargaining solution (1950)](https://www.econometricsociety.org/publications/econometrica/1950/04/01/bargaining-problem).
 

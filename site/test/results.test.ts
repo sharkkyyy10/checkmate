@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { evaluate } from "../src/engine/eval.ts";
 import { ENTRIES } from "../src/engine/lexicon.ts";
+import { stressTest, TRIALS } from "../src/engine/stress.ts";
+import { readPosition, suggest } from "../src/engine/tree.ts";
 import { measureDetector } from "./detector.ts";
 import { SAMPLES } from "./samples.ts";
 
@@ -13,6 +15,8 @@ type Scores = { tension: number; clarity: number; progress: number };
 interface Results {
   lexicon: { en: number; fr: number };
   samples: Record<string, Scores>;
+  /** Share of altered models in which the first suggestion stays first. */
+  stability: { trials: number; samples: Record<string, number>; median: number; closeCalls: number };
   manipulation: ReturnType<typeof measureDetector>;
 }
 
@@ -28,9 +32,21 @@ function measure(): Results {
       progress: round(progress.score),
     };
   }
+  const stable: Record<string, number> = {};
+  for (const { id, messages, goal, names, lang } of SAMPLES) {
+    const lines = suggest(readPosition(messages, goal, names.them, lang), names.them);
+    stable[id] = Math.round((stressTest(lines, goal)[0] as number) * 100) / 100;
+  }
+  const shares = Object.values(stable).toSorted((a, b) => a - b);
   return {
     lexicon: { en: ENTRIES.en.length, fr: ENTRIES.fr.length },
     samples,
+    stability: {
+      trials: TRIALS,
+      samples: stable,
+      median: round((((shares[5] as number) + (shares[6] as number)) / 2) * 100) / 100,
+      closeCalls: shares.filter((s) => s < 0.6).length,
+    },
     manipulation: measureDetector(),
   };
 }
@@ -60,6 +76,7 @@ describe("committed results", () => {
 
   it("keeps the lexicon counts and detector figures current", () => {
     expect(stored.lexicon).toEqual(current.lexicon);
+    expect(stored.stability).toEqual(current.stability);
     expect(stored.manipulation).toEqual(current.manipulation);
   });
 });

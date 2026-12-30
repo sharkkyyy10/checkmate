@@ -430,6 +430,18 @@ summary {
   font-size: var(--t0);
   align-self: end;
 }
+.fixes ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.fixes li {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
 .composer textarea {
   font-size: var(--t1);
 }

@@ -65,6 +65,25 @@
       "progress": 0
     }
   },
+  "stability": {
+    "trials": 200,
+    "samples": {
+      "deposit-en": 0.88,
+      "deposit-fr": 0.91,
+      "friend-en": 0.21,
+      "friend-fr": 0.5,
+      "salary-en": 1,
+      "salary-fr": 0.99,
+      "refund-en": 0.47,
+      "refund-fr": 0.68,
+      "boundary-en": 0.86,
+      "boundary-fr": 0.78,
+      "decline-en": 0.88,
+      "decline-fr": 0.76
+    },
+    "median": 0.82,
+    "closeCalls": 3
+  },
   "manipulation": {
     "tuning": {
       "phrases": 90,
