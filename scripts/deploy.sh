@@ -174,6 +174,10 @@ for _ in $(seq 1 15); do
 done
 [[ -z "$missing" ]] || die "security header missing: $missing"
 log "ok security headers"
+curl -fsS -o /dev/null -D "$WORK/headers.txt" "$URL/assets/missing-file.js" || true
+if grep -qiE '^cache-control:.*(immutable|max-age=[1-9])' "$WORK/headers.txt"; then
+  die "the answer for a missing script would be cached"
+fi
 for p in $SMOKE_PATHS; do
   size="$(curl -fsS -o /dev/null -w '%{size_download}' "$URL$p")" || die "smoke path $p failed"
   [[ "$size" -gt 0 ]] || die "smoke path $p is empty"

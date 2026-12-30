@@ -1,3 +1,8 @@
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -70,4 +75,37 @@ test("a script from another version makes the page reload until it works", async
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
   expect(broken).toBeLessThan(0);
+});
+
+test("a wrong script that the browser has cached for a year is replaced", async ({ page }) => {
+  const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+  const types: Record<string, string> = {
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".json": "application/json",
+  };
+  let wrong = 1;
+  const server = createServer(async (request, response) => {
+    const path = (request.url ?? "/").split("?")[0] as string;
+    const year = { "Cache-Control": "public, max-age=31536000, immutable" };
+    if (/index-[^/]*\.js$/.test(path) && wrong-- > 0) {
+      response.writeHead(200, { "Content-Type": "text/html", ...year }).end("<!doctype html>");
+      return;
+    }
+    try {
+      const body = await readFile(join(dist, path === "/" ? "index.html" : path));
+      const headers = path.startsWith("/assets/") ? year : { "Cache-Control": "no-store" };
+      response.writeHead(200, { "Content-Type": types[extname(path)] ?? "text/html", ...headers }).end(body);
+    } catch {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 10_000 });
+    expect(wrong).toBeLessThan(0);
+  } finally {
+    server.close();
+  }
 });

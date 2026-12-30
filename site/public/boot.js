@@ -36,7 +36,18 @@
       const count = Number(sessionStorage.getItem(KEY) || 0);
       if (count >= 4) return;
       sessionStorage.setItem(KEY, String(count + 1));
-      setTimeout(() => location.reload(), 500 * 2 ** count);
+      setTimeout(
+        async () => {
+          // The browser may have cached a wrong answer for a script, so fetch them all again first.
+          const urls = performance.getEntriesByType("resource").map((entry) => entry.name);
+          const scripts = urls.filter(
+            (url) => url.startsWith(`${location.origin}/assets/`) && url.endsWith(".js"),
+          );
+          await Promise.allSettled(scripts.map((url) => fetch(url, { cache: "reload" })));
+          location.reload();
+        },
+        500 * 2 ** count,
+      );
     } catch {
       // Without storage there is no way to count, and so no safe way to retry.
     }

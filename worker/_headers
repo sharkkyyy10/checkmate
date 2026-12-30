@@ -1,4 +1,6 @@
 # Security headers for every file, sent by scripts/deploy.sh. The preview server reads this file too.
+# Don't add a long Cache-Control for /assets/*: it would also apply to the HTML page that answers for a missing
+# script, and browsers would keep that broken copy.
 /*
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
@@ -7,5 +9,3 @@
   Strict-Transport-Security: max-age=31536000
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable

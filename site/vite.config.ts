@@ -5,7 +5,7 @@ import { tesseractAssets } from "./tools/tesseract-assets.ts";
 
 /** The live site's security headers (worker/_headers), so that preview and the browser tests use them too. */
 const text = readFileSync(new URL("../worker/_headers", import.meta.url), "utf8");
-const everywhere = text.slice(text.indexOf("\n/*\n") + 4, text.indexOf("\n/assets/"));
+const everywhere = text.slice(text.indexOf("\n/*\n") + 4);
 const headers = Object.fromEntries(
   [...everywhere.matchAll(/^ {2}([\w-]+): (.+)$/gm)].map((m) => [m[1], m[2]]),
 );
