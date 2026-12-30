@@ -1,4 +1,5 @@
 // The only file that knows the curve library. Everything else sees points as 32 bytes and secrets as scalars.
+import { mulAddUnsafe, pippenger } from "@noble/curves/abstract/curve.js";
 import { ristretto255, ristretto255_hasher } from "@noble/curves/ed25519.js";
 import { sha512 } from "@noble/hashes/sha2.js";
 import { join, utf8 } from "./bytes.ts";
@@ -48,18 +49,23 @@ export interface Pair {
   readonly point: Uint8Array;
 }
 
+/** Σ points[i]·weights[i]. Sharing the work makes this many times faster than one by one. */
+const sum = (points: Point[], weights: bigint[]): Point =>
+  points.length < 8 ? mulAddUnsafe(Point, points, weights) : pippenger(Point, points, weights);
+
 /** Folds many pairs into one with weights nobody can choose, as in RFC 9497 (batched DLEQ proofs). */
 function fold(key: Uint8Array, pairs: readonly Pair[]): { left: Point; right: Point; bases: Uint8Array } {
   const bases = pairs.map(({ message }) => hashed(message));
   const all = join([key, ...bases.map(encode), ...pairs.map((p) => p.point)], POINT_BYTES);
   const seed = sha512(join([utf8("checkmate-dleq-v2-seed|"), all]));
-  let [left, right] = [Point.ZERO, Point.ZERO];
-  pairs.forEach(({ point }, i) => {
-    const weight = toScalar(sha512(join([seed, utf8(`|${i}`)])));
-    // Everything here is known to both sides, so the faster variable-time multiplication is safe.
-    left = left.add((bases[i] as Point).multiplyUnsafe(weight));
-    right = right.add(decode(point).multiplyUnsafe(weight));
-  });
+  // 128 random bits per weight leave a cheater a chance of 2^-128.
+  const weights = pairs.map((_, i) => reduce(sha512(join([seed, utf8(`|${i}`)])).slice(0, 16)) + 1n);
+  // Everything here is known to both sides, so variable-time arithmetic is safe.
+  const left = sum(bases, weights);
+  const right = sum(
+    pairs.map((p) => decode(p.point)),
+    weights,
+  );
   return { left, right, bases: seed };
 }
 

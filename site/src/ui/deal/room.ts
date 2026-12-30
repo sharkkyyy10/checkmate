@@ -349,7 +349,7 @@ export function dealRoom(root: HTMLElement): void {
     while (mine === visit) {
       if (!document.hidden) {
         try {
-          const state = await relay.read(link.id);
+          const state = await relay.read(link.id, shown);
           if (mine !== visit) return;
           error.textContent = "";
           if (state.step !== shown) {

@@ -54,7 +54,7 @@ describe("blind-deal relay", () => {
     relay.db.prepare("UPDATE deals SET expires_at = 1 WHERE id = ?1").run(id);
     expect((await call("GET", `/api/deals/${id}`)).status).toBe(404);
     expect((await call("POST", "/api/deals", { blob: "not base64!" })).status).toBe(400);
-    expect((await call("POST", "/api/deals", { blob: "A".repeat(96 * 1024 + 1) })).status).toBe(400);
+    expect((await call("POST", "/api/deals", { blob: "A".repeat(512 * 1024 + 1) })).status).toBe(400);
   });
 
   it("limits each address to 30 new deals a day and never stores the address", async () => {
@@ -63,5 +63,27 @@ describe("blind-deal relay", () => {
     expect((await call("POST", "/api/deals", { blob: "AAAA" })).status).toBe(429);
     expect((await call("POST", "/api/deals", { blob: "AAAA" }, undefined, "198.51.100.8")).status).toBe(201);
     expect(JSON.stringify(relay.db.prepare("SELECT * FROM ip_hits").all())).not.toContain("198.51.100");
+  });
+
+  it("only sends the messages when there is news", async () => {
+    const { id } = await open();
+    expect((await call("GET", `/api/deals/${id}`)).body.blob1).toBe("AAAA");
+    expect((await call("GET", `/api/deals/${id}?after=0`)).body.blob1).toBe("AAAA");
+    expect((await call("GET", `/api/deals/${id}?after=1`)).body).toEqual({
+      id,
+      step: 1,
+      expiresAt: expect.any(Number),
+    });
+    await call("POST", `/api/deals/${id}/respond`, { blob: "BBBB" });
+    expect((await call("GET", `/api/deals/${id}?after=1`)).body).toMatchObject({
+      step: 2,
+      blob1: "AAAA",
+      blob2: "BBBB",
+    });
+    expect((await call("GET", `/api/deals/${id}?after=x`)).body.blob2).toBe("BBBB");
+  });
+
+  it("accepts the largest message", async () => {
+    expect((await call("POST", "/api/deals", { blob: "A".repeat(512 * 1024) })).status).toBe(201);
   });
 });

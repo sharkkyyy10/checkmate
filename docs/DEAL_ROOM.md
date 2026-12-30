@@ -10,7 +10,7 @@ This describes version 2 of the protocol. Deals opened with version 1 can't be c
 
 ## Words used here
 
-- **Issue**: one thing to settle, with 2 to 12 possible values. A deal has up to 4 issues.
+- **Issue**: one thing to settle, with 2 to 31 possible values. A deal has up to 4 issues.
 - **Package**: one value for every issue. Its id lists the value positions, such as `06.00.02`.
 - **Initiator (A)**: the person who opens the deal. **Responder (B)**: the person who opens the link.
 - `H(x)`: a hash of `x` to a point of the ristretto255 group. `P^s`: the point `P` multiplied by the secret number `s`.
@@ -88,7 +88,7 @@ have to take anyone's word. To check the files, open the deal room and choose â€
 | The relay alters, swaps or replays a message | Each message is bound to its step and to a hash of all earlier messages, so it fails to decrypt. |
 | Someone ticks everything to read the other list | At most 40% of all packages can be ticked. Both browsers reject a list of any other size. |
 | The list length shows how flexible you are | Decoys pad every list to exactly the 40% limit. |
-| Message lengths show how big the deal is | Every message is padded to one of four sizes. |
+| Message lengths show how big the deal is | Every message is padded to one of five sizes. |
 | Someone changes their ranking after seeing the overlap | The order was sealed first, and the proof covers the slots. |
 | A adds a package that isn't on both lists | B's browser checks the result against B's own list and against A's proof. |
 | Broken points | Invalid, zero and repeated points stop the deal. |
@@ -116,5 +116,5 @@ have to take anyone's word. To check the files, open the deal room and choose â€
 
 ## Sizes
 
-A deal can have 5 to 4,096 packages. Above that, the messages would not fit the relay's 96 KiB limit. For that reason a
-range such as â‚¬0 to â‚¬1,200 in steps of â‚¬100 (13 values) has to lose one value.
+A deal can have 5 to 20,736 packages, enough for four issues with twelve values each. Deals with 500 packages or more use
+several processor cores where the browser allows it.

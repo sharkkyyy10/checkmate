@@ -48,7 +48,8 @@ async function call<T>(
 
 export const relay = {
   create: (blob: string) => call<{ id: string; writeKey: string; expiresAt: number }>("POST", "", { blob }),
-  read: (id: string) => call<DealState>("GET", `/${id}`),
+  /** Leaves the messages out while the deal is still at step `after`, so waiting costs next to nothing. */
+  read: (id: string, after: number) => call<DealState>("GET", `/${id}?after=${after}`),
   respond: (id: string, blob: string) => call<{ writeKey: string }>("POST", `/${id}/respond`, { blob }),
   result: (id: string, blob: string, writeKey: string) => call("POST", `/${id}/result`, { blob, writeKey }),
   confirm: (id: string, blob: string, writeKey: string) => call("POST", `/${id}/ranks`, { blob, writeKey }),

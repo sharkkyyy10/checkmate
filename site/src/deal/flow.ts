@@ -1,13 +1,13 @@
 import { fromBase64Url, join, sha256Hex, split, toBase64Url } from "./bytes.ts";
 import { newKey, open, seal } from "./crypto.ts";
 import { pack, unpack } from "./envelope.ts";
-import { POINT_BYTES, prove, verify } from "./group.ts";
+import { POINT_BYTES } from "./group.ts";
+import { compute, type Progress } from "./pool.ts";
 import { type Match, matches, raiseToTags, readPoints, TAG_BYTES } from "./psi.ts";
 import {
   arrange,
   commitTo,
   newSeed,
-  type Progress,
   packageMessage,
   type Reveal,
   type Role,
@@ -185,14 +185,34 @@ async function proofFor(secrets: Secrets, blobs: Blobs, found: readonly Match[])
   if (found.length === 0) return null;
   const { role, space } = secrets.reveal;
   const side = role === "a" ? await readOffer(secrets.key, blobs.blob1) : await readAnswer(secrets, blobs);
-  return toBase64Url(prove(secretOf(secrets.reveal), pairsOf(role, space, found, side)));
+  const pairs = pairsOf(role, space, found, side);
+  return toBase64Url(await compute({ kind: "prove", secret: secretOf(secrets.reveal), pairs }));
 }
 
-function checkProof(role: Role, space: string, found: readonly Match[], side: Side, proof: unknown): void {
-  if (found.length > 0 && !verify(side.publicKey, pairsOf(role, space, found, side), readBytes(proof, 64)))
+/** Proofs that already passed: the page reads the same result several times. */
+const passed = new Set<string>();
+
+async function checkProof(
+  role: Role,
+  space: string,
+  found: readonly Match[],
+  side: Side,
+  proof: unknown,
+): Promise<void> {
+  if (found.length === 0) return;
+  const claim = JSON.stringify([role, space, side.commitment, found, proof]);
+  if (passed.has(claim)) return;
+  const task = {
+    kind: "verify" as const,
+    key: side.publicKey,
+    pairs: pairsOf(role, space, found, side),
+    proof: readBytes(proof, 64),
+  };
+  if (!(await compute(task)))
     throw new Error(
       "The other side's proof is wrong: the result doesn't follow from the list they sealed. Don't rely on it.",
     );
+  passed.add(claim);
 }
 
 /** Step 3, second half. Shares the overlap with a proof. */
@@ -227,7 +247,7 @@ export async function readResult(secrets: Secrets, blobs: Blobs): Promise<Result
   if (!found.every((m) => mine[m[role]] === m.id))
     throw new Error("The result contains a package you never accepted. Don't rely on it.");
   const offer = await readOffer(secrets.key, blobs.blob1);
-  if (role === "b") checkProof("a", space, found, offer, header.proof);
+  if (role === "b") await checkProof("a", space, found, offer, header.proof);
   const answer = await readAnswer(secrets, blobs);
   const ranking = (side: Side, by: Role) =>
     side.ranked ? found.toSorted((x, y) => x[by] - y[by]).map((m) => m.id) : null;
@@ -247,7 +267,7 @@ export async function createConfirmation(secrets: Secrets, blobs: Blobs): Promis
 export async function readConfirmation(secrets: Secrets, blobs: Blobs): Promise<void> {
   const { header } = unpack(await open(secrets.key, await context(4, blobs), blobs.blob4 ?? ""));
   const { matches: found } = await readResult(secrets, blobs);
-  checkProof("b", secrets.reveal.space, found, await readAnswer(secrets, blobs), header.proof);
+  await checkProof("b", secrets.reveal.space, found, await readAnswer(secrets, blobs), header.proof);
 }
 
 /** Everything a receipt needs, read back from the encrypted messages. */

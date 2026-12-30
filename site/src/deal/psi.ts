@@ -1,9 +1,9 @@
 import { hex, split } from "./bytes.ts";
-import { POINT_BYTES, raise } from "./group.ts";
-import { each, type Progress } from "./seal.ts";
+import { POINT_BYTES } from "./group.ts";
+import { computePoints, type Progress } from "./pool.ts";
 import type { PackageId } from "./space.ts";
 
-/** Bytes kept of a double-blinded point. 80 bits: a chance match among 1,638 × 1,638 pairs is below 2^-58. */
+/** Bytes kept of a double-blinded point. 80 bits: a chance match among 8,294 × 8,294 pairs is below 2^-53. */
 export const TAG_BYTES = 10;
 
 /** Raises points to a secret, in the order received, and keeps a short tag of each result. */
@@ -12,7 +12,10 @@ export function raiseToTags(
   secret: bigint,
   progress?: Progress,
 ): Promise<Uint8Array[]> {
-  return each(points, (point) => raise(point, secret).slice(0, TAG_BYTES), progress);
+  return computePoints(
+    points.map((point) => ({ op: "raise", point, secret, keep: TAG_BYTES })),
+    progress,
+  );
 }
 
 /** A package both sides accept, and its slot in each side's message. */

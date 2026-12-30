@@ -7,9 +7,10 @@ export interface Issue {
 export type PackageId = string;
 
 export const MAX_ISSUES = 4;
-export const MAX_VALUES = 12;
-/** Two sets of points for this many packages still fit the relay's 96 KiB message. */
-export const MAX_PACKAGES = 4096;
+/** Enough for every day of a month. */
+export const MAX_VALUES = 31;
+/** Four issues with twelve values each. The messages for this many still fit the relay's 512 KiB. */
+export const MAX_PACKAGES = 20_736;
 /** With fewer packages, a 40% cap would leave nothing to choose from. */
 export const MIN_PACKAGES = 5;
 const CAP_SHARE = 0.4;

@@ -61,9 +61,12 @@ describe("space", () => {
     expect(checkIssues(ISSUES)).toBeNull();
     expect(checkIssues([])).toMatch(/at least one/);
     expect(checkIssues([1, 2, 3, 4, 5].map(wide))).toMatch(/up to 4/);
-    expect(checkIssues([1, 2, 3, 4].map(wide))).toMatch(/20,736 packages/);
-    expect(checkIssues([1, 2, 3].map(wide))).toBeNull();
-    expect(checkIssues([{ name: "x", values: parseValues("0..1200 step 100") }])).toMatch(/13 values/);
+    expect(checkIssues([1, 2, 3, 4].map(wide))).toBeNull();
+    expect(
+      checkIssues([1, 2, 3].map(wide).concat({ name: "x", values: parseValues("0..12 step 1") })),
+    ).toMatch(/22,464 packages/);
+    expect(checkIssues([{ name: "x", values: parseValues("€0..€1200 step 100") }])).toBeNull();
+    expect(checkIssues([{ name: "x", values: parseValues("0..31 step 1") }])).toMatch(/32 values/);
     expect(checkIssues([{ name: "x", values: ["a", "b"] }])).toMatch(/only 2/);
     expect(checkIssues([{ name: "x", values: ["a", "a", "b", "c", "d"] }])).toMatch(/twice/);
   });
@@ -196,15 +199,20 @@ describe("envelopes", () => {
       expect(SIZES).toContain(packed.length);
       expect(unpack(packed)).toEqual({ header: { n }, body });
     }
-    expect(() => pack({}, new Uint8Array(80_000))).toThrow(/too large/);
+    expect(() => pack({}, new Uint8Array(400_000))).toThrow(/too large/);
     expect(() => unpack(new Uint8Array(4))).toThrow(/can't read/);
     expect(() => unpack(new Uint8Array(20).fill(255))).toThrow(/can't read/);
   });
 
   it("fit the relay's limit after encryption", () => {
-    expect(Math.ceil(((SIZES.at(-1) as number) + 28) * 4) / 3).toBeLessThanOrEqual(96 * 1024);
-    // The largest message: tags and points for the largest space.
-    expect(Math.floor(0.4 * MAX_PACKAGES) * (32 + 10) + 200).toBeLessThan(SIZES.at(-1) as number);
+    expect(Math.ceil(((SIZES.at(-1) as number) + 28) * 4) / 3).toBeLessThanOrEqual(512 * 1024);
+    // The largest messages: points and long issue names, tags and points, and an overlap of everything.
+    const cap = Math.floor(0.4 * MAX_PACKAGES);
+    const long = { name: "語".repeat(60), values: Array.from({ length: 31 }, () => "語".repeat(60)) };
+    const matches = Array.from({ length: cap }, () => ["00.00.00.00", cap - 1, cap - 1]);
+    expect(() => pack({ issues: [long, long, long, long] }, new Uint8Array(cap * 32))).not.toThrow();
+    expect(() => pack({}, new Uint8Array(cap * (32 + 10)))).not.toThrow();
+    expect(() => pack({ matches })).not.toThrow();
   });
 });
 

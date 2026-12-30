@@ -1,7 +1,7 @@
 import { join, utf8 } from "./bytes.ts";
 
 /** Every message is padded to one of these sizes, so its length says little about the deal inside. */
-export const SIZES = [4096, 16_384, 40_960, 73_600] as const;
+export const SIZES = [4096, 16_384, 73_600, 180_000, 393_000] as const;
 
 /** Layout: header length, body length, JSON header, raw body, zeros. */
 export function pack(header: unknown, body: Uint8Array = new Uint8Array(0)): Uint8Array<ArrayBuffer> {

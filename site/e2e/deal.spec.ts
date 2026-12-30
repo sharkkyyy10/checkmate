@@ -177,3 +177,31 @@ test("a lost connection while comparing doesn't strand the deal", async ({ brows
   await expect(a.page.getByText("Both browsers have checked")).toBeVisible({ timeout: 25_000 });
   expect(failures).toBe(3);
 });
+
+test("a large deal runs on several cores and still agrees", async ({ browser }) => {
+  test.slow();
+  const problems: string[] = [];
+  const workers: string[] = [];
+  const [a, b] = [await person(browser), await person(browser)];
+  for (const { page } of [a, b]) {
+    page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+    page.on("worker", (w) => workers.push(w.url()));
+  }
+  await a.page.goto("/deal");
+  const values = a.page.getByLabel("Values");
+  await values.nth(0).fill("€0..€1200 step 100");
+  await values.nth(1).fill("1..31 step 1");
+  await values.nth(2).fill("yes, no, shared");
+  await expect(a.page.getByText("1,209 possible packages.")).toBeVisible();
+  await a.page.getByRole("button", { name: "Choose what you would accept" }).click();
+  await tick(a.page, "€600", "€700", "€800", "3", "4", "5", "yes");
+  await rank(a.page, "€800", "Seal and get a link");
+  const link = await a.page.getByLabel("Deal link").inputValue({ timeout: 40_000 });
+  await answer(b.page, link, "€600", "€500", "€600", "€700", "4", "yes", "no");
+  for (const { page } of [a, b])
+    await expect(page.getByText("Both browsers have checked")).toBeVisible({ timeout: 60_000 });
+  const [mine, theirs] = await Promise.all([a, b].map(({ page }) => page.locator(".hash").innerText()));
+  expect(mine).toBe(theirs);
+  expect(workers.length).toBeGreaterThan(0);
+  expect(problems).toEqual([]);
+});

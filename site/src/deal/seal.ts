@@ -1,11 +1,10 @@
 import { sha512 } from "@noble/hashes/sha2.js";
 import { join, sha256Hex, toBase64Url, utf8 } from "./bytes.ts";
-import { decoy, hashAndRaise, publicKey, toScalar } from "./group.ts";
+import { publicKey, toScalar } from "./group.ts";
+import { computePoints, type Progress } from "./pool.ts";
 import type { PackageId } from "./space.ts";
 
 export type Role = "a" | "b";
-/** Called with a share between 0 and 1. */
-export type Progress = (share: number) => void;
 
 /**
  * One side's whole contribution. Everything random in the message it sends is derived from `seed`, so whoever
@@ -38,7 +37,7 @@ export const packageMessage = (space: string, id: PackageId) => utf8(`${space}|$
 function draw(reveal: Reveal, label: string, count: number, size: number): number[] {
   const all = Array.from({ length: size }, (_, i) => i);
   for (let i = 0; i < count; i++) {
-    // 64 bits over at most 1,638 choices: the bias is far too small to see.
+    // 64 bits over at most 8,294 choices: the bias is far too small to see.
     const word = new DataView(derive(reveal, `${label}|${i}`).buffer).getBigUint64(0);
     const j = i + Number(word % BigInt(size - i));
     [all[i], all[j]] = [all[j] as number, all[i] as number];
@@ -63,33 +62,15 @@ export function arrange(reveal: Reveal, size: number): Array<PackageId | null> {
   return out;
 }
 
-const CHUNK = 12;
-/** Runs the slow curve work in short slices, so the page stays responsive. */
-export async function each<T, R>(
-  items: readonly T[],
-  work: (item: T, index: number) => R,
-  progress?: Progress,
-): Promise<R[]> {
-  const out: R[] = [];
-  for (let i = 0; i < items.length; i += CHUNK) {
-    items.slice(i, i + CHUNK).forEach((item, k) => {
-      out.push(work(item, i + k));
-    });
-    progress?.(Math.min(1, (i + CHUNK) / items.length));
-    await new Promise((resolve) => setTimeout(resolve));
-  }
-  return out;
-}
-
 /** H(package)^secret for every package, padded with decoys to exactly `size` points. */
 export async function sealList(reveal: Reveal, size: number, progress?: Progress): Promise<Sealed> {
   const secret = secretOf(reveal);
-  const points = await each(
-    arrange(reveal, size),
-    (id, i) =>
+  const points = await computePoints(
+    arrange(reveal, size).map((id, i) =>
       id === null
-        ? decoy(derive(reveal, `decoy|${i}`))
-        : hashAndRaise(packageMessage(reveal.space, id), secret),
+        ? { op: "decoy", seed: derive(reveal, `decoy|${i}`) }
+        : { op: "hash", message: packageMessage(reveal.space, id), secret },
+    ),
     progress,
   );
   return { points, publicKey: publicKey(secret) };

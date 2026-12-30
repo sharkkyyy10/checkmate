@@ -10,7 +10,7 @@
 // Deals expire after 48 hours and can be deleted by the initiator at any time.
 const DEAL_ID = /^[A-Za-z0-9_-]{16}$/;
 const BLOB = /^[A-Za-z0-9+/=_-]+$/;
-const MAX_BLOB = 96 * 1024;
+const MAX_BLOB = 512 * 1024;
 const DEAL_TTL_S = 48 * 3600;
 const DEALS_PER_IP_PER_DAY = 30;
 
@@ -59,7 +59,7 @@ async function api(request, env, url) {
 
   if (path === "/api/deals" && method === "POST") {
     const blob = await readBlob(request);
-    if (!blob) return bad("body must be {blob: base64 string <= 96 KiB}");
+    if (!blob) return bad("body must be {blob: base64 string <= 512 KiB}");
     const day = Math.floor(now() / 86400);
     const ipHash = await sha256hex(`${request.headers.get("cf-connecting-ip") || "0.0.0.0"}|${day}|deals`);
     await db.prepare("DELETE FROM deals WHERE expires_at < ?1").bind(now()).run();
@@ -86,25 +86,26 @@ async function api(request, env, url) {
   if (!m) return bad("not found", 404);
   const id = m[1];
   if (!DEAL_ID.test(id)) return bad("bad deal id");
-  const deal = await db.prepare("SELECT * FROM deals WHERE id = ?1").bind(id).first();
+  const deal = await db
+    .prepare("SELECT step, key_a_hash, key_b_hash, expires_at FROM deals WHERE id = ?1")
+    .bind(id)
+    .first();
   if (!deal || deal.expires_at < now()) return bad("deal not found or expired", 404);
   const keyHash = await sha256hex(request.headers.get("x-write-key") || "");
 
   if (!m[2] && method === "GET") {
-    return json({
-      id,
-      step: deal.step,
-      blob1: deal.blob1,
-      blob2: deal.blob2,
-      blob3: deal.blob3,
-      blob4: deal.blob4,
-      expiresAt: deal.expires_at,
-    });
+    // Clients poll with ?after=<step they know>. The blobs are large, so they only travel when there is news.
+    const after = Number(url.searchParams.get("after") || 0);
+    if (deal.step <= after) return json({ id, step: deal.step, expiresAt: deal.expires_at });
+    // Read the step again together with the blobs, so that the two always belong together.
+    const full = await db.prepare("SELECT step, blob1, blob2, blob3, blob4 FROM deals WHERE id = ?1").bind(id).first();
+    if (!full) return bad("deal not found or expired", 404);
+    return json({ id, ...full, expiresAt: deal.expires_at });
   }
 
   if (m[2] === "/respond" && method === "POST") {
     const blob = await readBlob(request);
-    if (!blob) return bad("body must be {blob: base64 string <= 96 KiB}");
+    if (!blob) return bad("body must be {blob: base64 string <= 512 KiB}");
     const keyB = randomId(24);
     // Atomic single-responder rule: only succeeds while step is still 1.
     const res = await db
@@ -118,7 +119,7 @@ async function api(request, env, url) {
   if (m[2] === "/result" && method === "POST") {
     if (keyHash !== deal.key_a_hash) return bad("forbidden", 403);
     const blob = await readBlob(request);
-    if (!blob) return bad("body must be {blob: base64 string <= 96 KiB}");
+    if (!blob) return bad("body must be {blob: base64 string <= 512 KiB}");
     const res = await db.prepare("UPDATE deals SET step = 3, blob3 = ?1 WHERE id = ?2 AND step = 2").bind(blob, id).run();
     if (!res.meta || res.meta.changes !== 1) return bad("result can only be posted after a response, once", 409);
     return json({ id, step: 3 });
@@ -127,7 +128,7 @@ async function api(request, env, url) {
   if (m[2] === "/ranks" && method === "POST") {
     if (deal.key_b_hash === null || keyHash !== deal.key_b_hash) return bad("forbidden", 403);
     const blob = await readBlob(request);
-    if (!blob) return bad("body must be {blob: base64 string <= 96 KiB}");
+    if (!blob) return bad("body must be {blob: base64 string <= 512 KiB}");
     const res = await db.prepare("UPDATE deals SET step = 4, blob4 = ?1 WHERE id = ?2 AND step = 3").bind(blob, id).run();
     if (!res.meta || res.meta.changes !== 1) return bad("ranks can only be posted after the result, once", 409);
     return json({ id, step: 4 });
