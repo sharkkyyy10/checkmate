@@ -1,7 +1,19 @@
-import { type Issue, type PackageId, toIndices } from "./space.ts";
+import { type Issue, midpoint, type PackageId, toIndices } from "./space.ts";
 
-/** Goes into every receipt, so a later change of the rule can't be confused with this one. */
-export const RULE = "fair-pick-v1";
+/** The rule's name goes into every receipt, so a later change can't be confused with this version. */
+export type Rule = "fair-pick-v1" | "midpoint-v1";
+export type Rankings = Readonly<Record<"a" | "b", readonly PackageId[] | null>>;
+
+/** Two rankings give the fair pick. If someone didn't rank, it is the package nearest the middle. */
+export function propose(
+  overlap: readonly PackageId[],
+  { a, b }: Rankings,
+  issues: readonly Issue[],
+): { pick: PackageId | null; rule: Rule } {
+  return a && b
+    ? { pick: fairPick(a, b), rule: "fair-pick-v1" }
+    : { pick: midpoint(overlap, issues), rule: "midpoint-v1" };
+}
 
 /**
  * Picks the package whose least happy side is as happy as possible. Ties go to the larger product of both sides'

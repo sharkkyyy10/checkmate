@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { fairPick, rankBy } from "../src/deal/fairpick.ts";
+import { fairPick, propose, rankBy } from "../src/deal/fairpick.ts";
 import {
   createAnswer,
+  createConfirmation,
   createOffer,
-  createRanks,
   createResult,
   findOverlap,
   readFacts,
@@ -66,15 +66,24 @@ it("turns simple preferences into a ranking", () => {
   expect(rankBy(overlap, ISSUES, [])).toEqual(overlap);
 });
 
-const offer = await createOffer(ISSUES, ["01.00", "02.00", "03.00", "04.01"]);
-const answer = await createAnswer(offer.secrets.key, offer.blob1, ["00.00", "01.00", "02.00", "03.00"]);
+it("falls back to the middle when someone didn't rank", () => {
+  const overlap = ["00.00", "02.00", "04.00"];
+  expect(propose(overlap, { a: overlap, b: null }, ISSUES)).toEqual({ pick: "02.00", rule: "midpoint-v1" });
+  expect(propose(overlap, { a: overlap, b: overlap }, ISSUES)).toEqual({
+    pick: "00.00",
+    rule: "fair-pick-v1",
+  });
+});
+
+const offer = await createOffer(ISSUES, { packages: ["04.01", "03.00", "02.00", "01.00"], ranked: true });
+const answer = await createAnswer(offer.secrets.key, offer.blob1, {
+  packages: ["00.00", "01.00", "02.00", "03.00"],
+  ranked: true,
+});
 const two = { blob1: offer.blob1, blob2: answer.blob2 };
-const overlap = await findOverlap(offer.secrets, two);
-const three = {
-  ...two,
-  blob3: await createResult(offer.secrets, two, overlap, ["03.00", "02.00", "01.00"]),
-};
-const four = { ...three, blob4: await createRanks(answer.secrets, three, ["01.00", "02.00", "03.00"]) };
+const found = await findOverlap(offer.secrets, two);
+const three = { ...two, blob3: await createResult(offer.secrets, two, found) };
+const four = { ...three, blob4: await createConfirmation(answer.secrets, three) };
 const receipt = createReceipt(await readFacts(offer.secrets, four));
 const [proofA, proofB] = [createProof(offer.secrets.reveal), createProof(answer.secrets.reveal)];
 const verdict = async (...files: unknown[]) => (await checkFiles(files)).map((c) => c.ok);
@@ -102,7 +111,13 @@ describe("receipts", () => {
       await verdict({ ...receipt, issues: [{ name: "Price", values: ISSUES[0]?.values }, ISSUES[1]] }),
     ).toEqual([false]);
     expect(await verdict(receipt, { ...proofA, packages: ["02.00"] })).toEqual([true, false]);
-    expect(await verdict(receipt, { ...proofA, salt: "0" })).toEqual([true, false]);
+    expect(await verdict(receipt, { ...proofA, seed: "0" })).toEqual([true, false]);
+    expect(await verdict(receipt, { ...proofA, packages: proofA.packages.toReversed() })).toEqual([
+      true,
+      false,
+    ]);
+    const swapped = { a: receipt.rankings.b, b: receipt.rankings.a };
+    expect(await verdict({ ...receipt, rankings: swapped }, proofA)).toEqual([true, false]);
     expect(await verdict(receipt, { ...proofA, space: "0" })).toEqual([true, false]);
     expect(await verdict(proofA)).toEqual([false]);
     expect(await verdict(receipt, { hello: 1 })).toEqual([true, false]);
@@ -110,8 +125,8 @@ describe("receipts", () => {
   });
 
   it("show when the opener left part of the overlap out", async () => {
-    const short = { ...two, blob3: await createResult(offer.secrets, two, ["01.00"], ["01.00"]) };
-    const end = { ...short, blob4: await createRanks(answer.secrets, short, ["01.00"]) };
+    const short = { ...two, blob3: await createResult(offer.secrets, two, found.slice(0, 1)) };
+    const end = { ...short, blob4: await createConfirmation(answer.secrets, short) };
     const partial = createReceipt(await readFacts(answer.secrets, end));
     expect(await verdict(partial, proofA, proofB)).toEqual([true, true, true, false]);
   });

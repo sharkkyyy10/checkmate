@@ -50,8 +50,9 @@ The engine is a set of word lists and formulas, so the same conversation always 
 
 [docs/ENGINE.md](docs/ENGINE.md) has every formula and weight.
 
-**The deal room** compares two encrypted lists without showing either one. Both people then rank the packages they share,
-and both browsers compute the same fair pick. A receipt lets a mediator check later that nobody changed their list.
+**The deal room** compares two encrypted lists without showing either one, and both browsers compute the same fair pick.
+Each person's order of preference is sealed inside their list, so nobody can adjust it after seeing the overlap. Each
+browser checks a proof of that from the other, and a receipt lets a mediator check it again later.
 [docs/DEAL_ROOM.md](docs/DEAL_ROOM.md) explains the steps and what they don't protect against.
 
 ## Measured results
@@ -95,6 +96,9 @@ dispute.
   [ristretto255 group](https://www.rfc-editor.org/rfc/rfc9496).
 - It also builds on academic work on private negotiation over several issues, such as
   [Fujita, Ito and Klein (2010)](https://dblp.uni-trier.de/rec/journals/jifs/FujitaIK10.html) and its follow-ups.
+- Sealing the order along with the choices builds on private reconciliation of ordered lists, such as
+  [Neugebauer, Meyer and Wetzel (2011)](https://eprint.iacr.org/2011/200). The browsers check each other with batched
+  proofs like those of [RFC 9497](https://www.rfc-editor.org/rfc/rfc9497).
 - [Cursive](https://github.com/cursive-team) built private-overlap demos for consumers before this, including one for
   salaries.
 - The fair pick builds on classical fair-division rules and on

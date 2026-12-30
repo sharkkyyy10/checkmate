@@ -14,28 +14,35 @@ async function tick(page: Page, ...values: string[]) {
   for (const value of values) await page.getByRole("checkbox", { name: value, exact: true }).check();
 }
 
-/** Opens the example deal and returns its link. */
-async function openDeal(page: Page, ...values: string[]): Promise<string> {
+/** Goes from ticking to the ranking step and picks a favourite amount, or none. */
+async function rank(page: Page, best: string | null, action: string) {
+  await page.getByRole("button", { name: "Next: put them in order" }).click();
+  if (best === null) return page.getByRole("button", { name: "I have no preference" }).click();
+  await page.getByLabel("Best for you: Deposit returned").selectOption(best);
+  await expect(page.locator(".ranking li").first()).toContainText(best);
+  await page.getByRole("button", { name: action }).click();
+}
+
+/** Opens the example deal and returns its link. With several packages, `best` is the favourite amount. */
+async function openDeal(page: Page, best: string | null, ...values: string[]): Promise<string> {
   await page.goto("/deal");
   await page.getByRole("button", { name: "Choose what you would accept" }).click();
   await tick(page, ...values);
-  await page.getByRole("button", { name: "Seal and get a link" }).click();
+  await rank(page, best, "Seal and get a link");
   return page.getByLabel("Deal link").inputValue();
 }
 
-async function answer(page: Page, link: string, ...values: string[]) {
+async function answer(page: Page, link: string, best: string | null, ...values: string[]) {
   await page.goto(link);
   await tick(page, ...values);
-  await page.getByRole("button", { name: "Seal and answer" }).click();
+  await rank(page, best, "Seal and answer");
 }
 
 test("two people reach a deal, and the relay never sees a choice", async ({ browser }) => {
   const a = await person(browser);
   const b = await person(browser);
-  const link = await openDeal(a.page, "€700", "€800", "€900", "31 January", "shared", "landlord pays");
-  await answer(b.page, link, "€600", "€700", "€800", "31 January", "15 February", "shared");
-  // Without rankings, the proposal is the package nearest the middle.
-  await a.page.getByRole("button", { name: "Skip and propose the middle one" }).click({ timeout: 20_000 });
+  const link = await openDeal(a.page, null, "€700", "€800", "€900", "31 January", "shared", "landlord pays");
+  await answer(b.page, link, "€800", "€600", "€700", "€800", "31 January", "15 February", "shared");
 
   for (const { page } of [a, b]) {
     await expect(page.getByRole("heading", { name: "You have a deal to propose" })).toBeVisible({
@@ -51,7 +58,7 @@ test("two people reach a deal, and the relay never sees a choice", async ({ brow
   expect(key).toHaveLength(43);
   const wire = [...a.sent, ...b.sent];
   const posts = wire.filter((r) => r.includes('{"blob"'));
-  expect(posts).toHaveLength(3);
+  expect(posts).toHaveLength(4);
   for (const request of wire) expect(request).not.toContain(key);
   for (const post of posts) {
     const blob = JSON.parse(post.slice(post.indexOf('{"blob"'))).blob as string;
@@ -73,19 +80,14 @@ test("both sides rank, see the same fair pick and receipt, and a mediator can ch
 }) => {
   const a = await person(browser);
   const b = await person(browser);
-  const link = await openDeal(a.page, "€600", "€700", "€800", "31 January", "shared");
-  await answer(b.page, link, "€600", "€700", "€800", "31 January", "shared", "tenant pays");
-
-  await a.page.getByLabel("Best for you: Deposit returned").selectOption("€600", { timeout: 20_000 });
-  await expect(a.page.locator(".ranking li").first()).toContainText("€600");
-  await a.page.getByRole("button", { name: "Seal my ranking" }).click();
-  await b.page.getByLabel("Best for you: Deposit returned").selectOption("€800", { timeout: 20_000 });
-  await b.page.getByRole("button", { name: "Seal my ranking" }).click();
+  const link = await openDeal(a.page, "€600", "€600", "€700", "€800", "31 January", "shared");
+  await answer(b.page, link, "€800", "€600", "€700", "€800", "31 January", "shared", "tenant pays");
 
   const hashes: string[] = [];
   const files: Array<{ name: string; mimeType: string; buffer: Buffer }> = [];
   for (const { page } of [a, b]) {
     await expect(page.locator(".terms")).toContainText("€700", { timeout: 20_000 });
+    await expect(page.getByText("Both browsers have checked")).toBeVisible({ timeout: 20_000 });
     hashes.push(await page.locator(".hash").innerText());
     for (const button of ["Download receipt", "Download my proof"]) {
       const [saved] = await Promise.all([
@@ -129,8 +131,8 @@ test("both sides rank, see the same fair pick and receipt, and a mediator can ch
 test("no overlap says nothing else, and deleting removes the deal for both", async ({ browser }) => {
   const a = await person(browser);
   const b = await person(browser);
-  const link = await openDeal(a.page, "€1200", "31 January", "shared");
-  await answer(b.page, link, "€100", "31 January", "shared");
+  const link = await openDeal(a.page, "€1200", "€1100", "€1200", "31 January", "shared");
+  await answer(b.page, link, "€100", "€100", "€200", "31 January", "shared");
   for (const { page } of [a, b])
     await expect(page.getByRole("heading", { name: "No overlap" })).toBeVisible({ timeout: 20_000 });
   b.page.on("dialog", (dialog) => dialog.accept());
@@ -141,7 +143,7 @@ test("no overlap says nothing else, and deleting removes the deal for both", asy
 });
 
 test("the 40% limit is enforced, and a damaged link is refused", async ({ page, browser }) => {
-  const link = await openDeal(page, "€700", "31 January", "shared");
+  const link = await openDeal(page, "€700", "€600", "€700", "31 January", "shared");
   const other = await person(browser);
   await other.page.goto(`${link.slice(0, -4)}AAAA`);
   await expect(other.page.getByRole("alert")).toContainText("not opened");
@@ -149,7 +151,7 @@ test("the 40% limit is enforced, and a damaged link is refused", async ({ page, 
   await other.page.getByRole("button", { name: "Choose what you would accept" }).click();
   for (const box of await other.page.getByRole("checkbox").all()) await box.check();
   await expect(other.page.getByText("That is 108 packages. The limit is 43")).toBeVisible();
-  await expect(other.page.getByRole("button", { name: "Seal and get a link" })).toBeDisabled();
+  await expect(other.page.getByRole("button", { name: "Next: put them in order" })).toBeDisabled();
 });
 
 test("the deal room has no serious accessibility violations", async ({ page }) => {
@@ -163,4 +165,15 @@ test("the deal room has no serious accessibility violations", async ({ page }) =
   await expect(page.getByRole("heading", { name: "What would you accept?" })).toBeFocused();
   await page.getByRole("button", { name: "Add a trade-off" }).click();
   expect(await serious()).toEqual([]);
+});
+
+test("a lost connection while comparing doesn't strand the deal", async ({ browser }) => {
+  const a = await person(browser);
+  const b = await person(browser);
+  const link = await openDeal(a.page, "€700", "€600", "€700", "31 January", "shared");
+  let failures = 0;
+  await a.page.route("**/result", (route) => (failures++ < 2 ? route.abort() : route.continue()));
+  await answer(b.page, link, "€700", "€700", "€800", "31 January", "shared");
+  await expect(a.page.getByText("Both browsers have checked")).toBeVisible({ timeout: 25_000 });
+  expect(failures).toBe(3);
 });

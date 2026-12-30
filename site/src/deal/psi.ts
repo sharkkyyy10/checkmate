@@ -1,52 +1,13 @@
-import { hex, shuffle, utf8 } from "./bytes.ts";
-import { decoy, hashAndRaise, POINT_BYTES, raise } from "./group.ts";
+import { hex, split } from "./bytes.ts";
+import { POINT_BYTES, raise } from "./group.ts";
+import { each, type Progress } from "./seal.ts";
 import type { PackageId } from "./space.ts";
 
 /** Bytes kept of a double-blinded point. 80 bits: a chance match among 1,638 × 1,638 pairs is below 2^-58. */
 export const TAG_BYTES = 10;
-/** Called with a share between 0 and 1. */
-export type Progress = (share: number) => void;
-
-const CHUNK = 12;
-/** Runs the slow curve work in short slices, so the page stays responsive. */
-async function each<T, R>(items: readonly T[], work: (item: T) => R, progress?: Progress): Promise<R[]> {
-  const out: R[] = [];
-  for (let i = 0; i < items.length; i += CHUNK) {
-    for (const item of items.slice(i, i + CHUNK)) out.push(work(item));
-    progress?.(Math.min(1, (i + CHUNK) / items.length));
-    await new Promise((resolve) => setTimeout(resolve));
-  }
-  return out;
-}
-
-export interface BlindedSet {
-  readonly points: readonly Uint8Array[];
-  /** Which package each point stands for; null marks a decoy. Never leaves this device. */
-  readonly order: ReadonlyArray<PackageId | null>;
-}
-
-/**
- * H(package)^secret for each package, padded with decoys to exactly `size` and shuffled. Without the padding,
- * the number of points would tell the other side how flexible you are.
- */
-export async function blindSet(
-  ids: readonly PackageId[],
-  context: string,
-  secret: bigint,
-  size: number,
-  progress?: Progress,
-): Promise<BlindedSet> {
-  const order = shuffle<PackageId | null>([...ids, ...new Array<null>(size - ids.length).fill(null)]);
-  const points = await each(
-    order,
-    (id) => (id === null ? decoy() : hashAndRaise(utf8(`${context}|${id}`), secret)),
-    progress,
-  );
-  return { points, order };
-}
 
 /** Raises points to a secret, in the order received, and keeps a short tag of each result. */
-export async function raiseToTags(
+export function raiseToTags(
   points: readonly Uint8Array[],
   secret: bigint,
   progress?: Progress,
@@ -54,28 +15,26 @@ export async function raiseToTags(
   return each(points, (point) => raise(point, secret).slice(0, TAG_BYTES), progress);
 }
 
-/** My packages whose double-blinded tag also appears on the other side. */
+/** A package both sides accept, and its slot in each side's message. */
+export interface Match {
+  readonly id: PackageId;
+  readonly a: number;
+  readonly b: number;
+}
+
+/** `mine[i]` and `theirs[j]` are equal exactly when my slot i and their slot j hold the same package. */
 export function matches(
-  order: BlindedSet["order"],
+  order: ReadonlyArray<PackageId | null>,
   mine: readonly Uint8Array[],
   theirs: readonly Uint8Array[],
-): PackageId[] {
-  const known = new Set(theirs.map(hex));
+): Match[] {
+  const slots = new Map(theirs.map((tag, j) => [hex(tag), j]));
   return order
-    .filter((id, i): id is PackageId => id !== null && known.has(hex(mine[i] as Uint8Array)))
-    .toSorted();
-}
-
-export function join(parts: readonly Uint8Array[], size: number): Uint8Array<ArrayBuffer> {
-  const out = new Uint8Array(parts.length * size);
-  parts.forEach((part, i) => {
-    out.set(part, i * size);
-  });
-  return out;
-}
-
-export function split(bytes: Uint8Array, size: number): Uint8Array[] {
-  return Array.from({ length: bytes.length / size }, (_, i) => bytes.slice(i * size, (i + 1) * size));
+    .flatMap((id, a) => {
+      const b = slots.get(hex(mine[a] as Uint8Array));
+      return id !== null && b !== undefined ? [{ id, a, b }] : [];
+    })
+    .toSorted((x, y) => (x.id < y.id ? -1 : 1));
 }
 
 /** Exactly the padded size, and no repeats: a repeated point would let someone test the same package twice. */

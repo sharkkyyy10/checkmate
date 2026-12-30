@@ -34,7 +34,7 @@ export function receiptPanel(receipt: Receipt, hash: string, proof: Proof): HTML
     h(
       "p",
       { class: "note" },
-      "Your proof contains everything you ticked. Keep it private, and show it only to a mediator who needs to check that you fixed your list before seeing any result.",
+      "Your proof contains everything you ticked and the order you put it in. Keep it private, and show it only to a mediator who needs to check that you fixed both before seeing any result.",
     ),
   );
 }

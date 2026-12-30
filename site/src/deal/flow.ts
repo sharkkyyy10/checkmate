@@ -1,19 +1,20 @@
-import { sha256Hex, toBase64Url, utf8 } from "./bytes.ts";
-import { commitTo, newSalt, type Reveal, type Role } from "./commit.ts";
+import { fromBase64Url, join, sha256Hex, split, toBase64Url } from "./bytes.ts";
 import { newKey, open, seal } from "./crypto.ts";
-import { POINT_BYTES, randomScalar } from "./group.ts";
+import { pack, unpack } from "./envelope.ts";
+import { POINT_BYTES, prove, verify } from "./group.ts";
+import { type Match, matches, raiseToTags, readPoints, TAG_BYTES } from "./psi.ts";
 import {
-  type BlindedSet,
-  blindSet,
-  join,
-  matches,
+  arrange,
+  commitTo,
+  newSeed,
   type Progress,
-  raiseToTags,
-  readPoints,
-  split,
-  TAG_BYTES,
-} from "./psi.ts";
-import type { Facts } from "./receipt.ts";
+  packageMessage,
+  type Reveal,
+  type Role,
+  type Sealed,
+  sealList,
+  secretOf,
+} from "./seal.ts";
 import { capOf, checkIssues, type Issue, isPackage, type PackageId } from "./space.ts";
 
 /** The encrypted messages of one deal, as the relay stores them. */
@@ -26,60 +27,43 @@ export interface Blobs {
 
 /** What each party keeps on their own device between steps. */
 export interface Secrets {
-  readonly role: Role;
   readonly key: string;
   readonly issues: readonly Issue[];
   readonly reveal: Reveal;
-  /** Initiator only: the blinding secret and what each sent point stands for. */
-  readonly scalar?: string;
-  readonly order?: BlindedSet["order"];
 }
 
-export interface Offer {
+/** What someone accepts. `ranked` means the list is in order of preference, best first. */
+export interface Choice {
+  readonly packages: readonly PackageId[];
+  readonly ranked: boolean;
+}
+
+/** One side's sealed list as the other side sees it. */
+export interface Side extends Sealed {
+  readonly ranked: boolean;
+  readonly commitment: string;
+}
+export interface Offer extends Side {
   readonly issues: readonly Issue[];
   /** Fingerprint of the issues and a random number, so points from two deals can't be compared. */
   readonly space: string;
   readonly nonce: string;
-  readonly points: readonly Uint8Array[];
-  readonly commitment: string;
 }
 
 export interface Result {
-  readonly overlap: readonly PackageId[];
-  /** The initiator's ranking of the overlap, best first, when fair pick is on. */
-  readonly ranking: readonly PackageId[] | null;
-}
-
-/** A message is a small JSON header followed by raw bytes. */
-function pack(header: unknown, bytes = new Uint8Array(0)): Uint8Array<ArrayBuffer> {
-  const head = utf8(JSON.stringify(header));
-  const out = new Uint8Array(4 + head.length + bytes.length);
-  new DataView(out.buffer).setUint32(0, head.length);
-  out.set(head, 4);
-  out.set(bytes, 4 + head.length);
-  return out;
-}
-
-function unpack(data: Uint8Array<ArrayBuffer>): { header: Record<string, unknown>; bytes: Uint8Array } {
-  try {
-    const length = new DataView(data.buffer).getUint32(0);
-    const header: unknown = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + length)));
-    if (typeof header !== "object" || header === null) throw new Error();
-    return { header: header as Record<string, unknown>, bytes: data.slice(4 + length) };
-  } catch {
-    throw new Error("The other side sent a message Checkmate can't read.");
-  }
+  readonly matches: readonly Match[];
+  /** Each side's ranking of the overlap, best first; null for a side that didn't rank. */
+  readonly rankings: Readonly<Record<Role, readonly PackageId[] | null>>;
 }
 
 /** Binds a step to everything sent before it. */
 async function context(step: number, blobs: Partial<Blobs>): Promise<string> {
   const before = [blobs.blob1, blobs.blob2, blobs.blob3].slice(0, step - 1).join("|");
-  return `checkmate-deal-v1|step ${step}|${await sha256Hex(before)}`;
+  return `checkmate-deal-v2|step ${step}|${await sha256Hex(before)}`;
 }
 
 export const fingerprint = (issues: readonly Issue[], nonce: string) =>
   sha256Hex(JSON.stringify([nonce, issues]));
-const isHash = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 
 function readIssues(value: unknown): Issue[] {
   const list = Array.isArray(value) ? value : [];
@@ -91,165 +75,194 @@ function readIssues(value: unknown): Issue[] {
   return issues;
 }
 
-function checkChoice(ids: readonly PackageId[], issues: readonly Issue[]): void {
-  if (ids.length === 0) throw new Error("Tick at least one package you would accept.");
-  if (ids.length > capOf(issues))
+function readBytes(value: unknown, length: number): Uint8Array {
+  let bytes = new Uint8Array(0);
+  try {
+    if (typeof value === "string") bytes = fromBase64Url(value);
+  } catch {
+    bytes = new Uint8Array(0);
+  }
+  if (bytes.length !== length) throw new Error("The other side sent an incomplete message.");
+  return bytes;
+}
+
+function checkChoice({ packages }: Choice, issues: readonly Issue[]): void {
+  if (packages.length === 0) throw new Error("Tick at least one package you would accept.");
+  if (packages.length > capOf(issues))
     throw new Error(`You can tick up to ${capOf(issues)} packages, 40% of all of them.`);
-  if (new Set(ids).size !== ids.length || !ids.every((id) => isPackage(id, issues)))
+  if (new Set(packages).size !== packages.length || !packages.every((id) => isPackage(id, issues)))
     throw new Error("Unknown package.");
 }
 
-function readList(value: unknown, issues: readonly Issue[]): PackageId[] {
-  if (
-    !Array.isArray(value) ||
-    !value.every((id) => isPackage(id, issues)) ||
-    new Set(value).size !== value.length
-  )
-    throw new Error("The other side sent a result Checkmate can't read.");
-  return value as PackageId[];
+const revealFor = (role: Role, space: string, { packages, ranked }: Choice): Reveal => ({
+  role,
+  space,
+  ranked,
+  packages: ranked ? packages : packages.toSorted(),
+  seed: newSeed(),
+});
+
+async function readSide(
+  role: Role,
+  space: string,
+  header: Record<string, unknown>,
+  points: Uint8Array[],
+): Promise<Side> {
+  const sealed = { points, publicKey: readBytes(header.publicKey, POINT_BYTES) };
+  const ranked = header.ranked === true;
+  return { ...sealed, ranked, commitment: await commitTo(role, space, ranked, sealed) };
 }
 
-/** Step 1. The initiator blinds their acceptable packages. */
+/** Step 1. The initiator seals their list, in order of preference. */
 export async function createOffer(
   issues: readonly Issue[],
-  accepted: readonly PackageId[],
+  choice: Choice,
   progress?: Progress,
 ): Promise<{ blob1: string; secrets: Secrets }> {
   const problem = checkIssues(issues);
   if (problem) throw new Error(problem);
-  checkChoice(accepted, issues);
+  checkChoice(choice, issues);
   const key = newKey();
   const nonce = toBase64Url(crypto.getRandomValues(new Uint8Array(16)));
-  const space = await fingerprint(issues, nonce);
-  const scalar = randomScalar();
-  const { points, order } = await blindSet(accepted, space, scalar, capOf(issues), progress);
-  const reveal: Reveal = { role: "a", space, packages: accepted.toSorted(), salt: newSalt() };
-  const header = { issues, nonce, commitment: await commitTo(reveal) };
+  const reveal = revealFor("a", await fingerprint(issues, nonce), choice);
+  const { points, publicKey } = await sealList(reveal, capOf(issues), progress);
+  const header = { issues, nonce, ranked: choice.ranked, publicKey: toBase64Url(publicKey) };
   const blob1 = await seal(key, await context(1, {}), pack(header, join(points, POINT_BYTES)));
-  return { blob1, secrets: { role: "a", key, issues, reveal, scalar: scalar.toString(16), order } };
+  return { blob1, secrets: { key, issues, reveal } };
 }
 
 export async function readOffer(key: string, blob1: string): Promise<Offer> {
-  const { header, bytes } = unpack(await open(key, await context(1, {}), blob1));
+  const { header, body } = unpack(await open(key, await context(1, {}), blob1));
   const issues = readIssues(header.issues);
-  if (typeof header.nonce !== "string" || !isHash(header.commitment))
-    throw new Error("This deal is incomplete.");
-  return {
-    issues,
-    space: await fingerprint(issues, header.nonce),
-    nonce: header.nonce,
-    points: readPoints(bytes, capOf(issues)),
-    commitment: header.commitment,
-  };
+  if (typeof header.nonce !== "string") throw new Error("This deal is incomplete.");
+  const space = await fingerprint(issues, header.nonce);
+  const side = await readSide("a", space, header, readPoints(body, capOf(issues)));
+  return { ...side, issues, space, nonce: header.nonce };
 }
 
-/** Step 2. The responder raises the received points and blinds their own set with the same secret. */
+/** Step 2. The responder raises the received points and seals their own list with the same secret. */
 export async function createAnswer(
   key: string,
   blob1: string,
-  accepted: readonly PackageId[],
+  choice: Choice,
   progress?: Progress,
 ): Promise<{ blob2: string; secrets: Secrets }> {
-  const offer = await readOffer(key, blob1);
-  checkChoice(accepted, offer.issues);
-  const scalar = randomScalar();
-  const tags = await raiseToTags(offer.points, scalar, (s) => progress?.(s / 2));
-  const own = await blindSet(accepted, offer.space, scalar, capOf(offer.issues), (s) =>
-    progress?.(0.5 + s / 2),
-  );
-  const reveal: Reveal = { role: "b", space: offer.space, packages: accepted.toSorted(), salt: newSalt() };
-  const tagBytes = join(tags, TAG_BYTES);
-  const pointBytes = join(own.points, POINT_BYTES);
-  const bytes = new Uint8Array(tagBytes.length + pointBytes.length);
-  bytes.set(tagBytes);
-  bytes.set(pointBytes, tagBytes.length);
-  const blob2 = await seal(
-    key,
-    await context(2, { blob1 }),
-    pack({ commitment: await commitTo(reveal) }, bytes),
-  );
-  return { blob2, secrets: { role: "b", key, issues: offer.issues, reveal } };
+  const { issues, space, points } = await readOffer(key, blob1);
+  checkChoice(choice, issues);
+  const reveal = revealFor("b", space, choice);
+  const tags = await raiseToTags(points, secretOf(reveal), (s) => progress?.(s / 2));
+  const own = await sealList(reveal, capOf(issues), (s) => progress?.(0.5 + s / 2));
+  const header = { ranked: choice.ranked, publicKey: toBase64Url(own.publicKey) };
+  const body = join([join(tags, TAG_BYTES), join(own.points, POINT_BYTES)]);
+  return {
+    blob2: await seal(key, await context(2, { blob1 }), pack(header, body)),
+    secrets: { key, issues, reveal },
+  };
 }
 
-async function readAnswer(key: string, issues: readonly Issue[], blobs: Blobs) {
-  const { header, bytes } = unpack(await open(key, await context(2, blobs), blobs.blob2 ?? ""));
-  if (!isHash(header.commitment)) throw new Error("The answer is incomplete.");
-  const size = capOf(issues);
-  const tags = split(bytes.slice(0, size * TAG_BYTES), TAG_BYTES);
-  return { commitment: header.commitment, tags, points: readPoints(bytes.slice(size * TAG_BYTES), size) };
+async function readAnswer(
+  { key, issues, reveal }: Secrets,
+  blobs: Blobs,
+): Promise<Side & { tags: Uint8Array[] }> {
+  const { header, body } = unpack(await open(key, await context(2, blobs), blobs.blob2 ?? ""));
+  const at = capOf(issues) * TAG_BYTES;
+  const side = await readSide("b", reveal.space, header, readPoints(body.slice(at), capOf(issues)));
+  return { ...side, tags: split(body.slice(0, at), TAG_BYTES) };
 }
 
 /** Step 3, first half. Only the initiator can compute this, and it shows only packages both sides accept. */
-export async function findOverlap(secrets: Secrets, blobs: Blobs, progress?: Progress): Promise<PackageId[]> {
-  if (!secrets.scalar || !secrets.order)
-    throw new Error("Only the person who opened the deal can compute the result.");
-  const { tags, points } = await readAnswer(secrets.key, secrets.issues, blobs);
-  const theirs = await raiseToTags(points, BigInt(`0x${secrets.scalar}`), progress);
-  return matches(secrets.order, tags, theirs);
+export async function findOverlap(secrets: Secrets, blobs: Blobs, progress?: Progress): Promise<Match[]> {
+  const { tags, points } = await readAnswer(secrets, blobs);
+  const theirs = await raiseToTags(points, secretOf(secrets.reveal), progress);
+  return matches(arrange(secrets.reveal, capOf(secrets.issues)), tags, theirs);
 }
 
-const samePackages = (a: readonly PackageId[], b: readonly PackageId[]) =>
-  a.length === b.length && a.toSorted().join() === b.toSorted().join();
+const pairsOf = (role: Role, space: string, found: readonly Match[], side: Sealed) =>
+  found.map((m) => ({ message: packageMessage(space, m.id), point: side.points[m[role]] as Uint8Array }));
 
-/** Step 3, second half. Shares the overlap, and the initiator's ranking of it when fair pick is on. */
-export async function createResult(
-  secrets: Secrets,
-  blobs: Blobs,
-  overlap: readonly PackageId[],
-  ranking: readonly PackageId[] | null,
-): Promise<string> {
-  if (ranking && !samePackages(overlap, ranking))
-    throw new Error("Rank every package in the overlap exactly once.");
-  return seal(secrets.key, await context(3, blobs), pack({ overlap, ranking }));
+/** Proves that every package of the overlap really sits in the named slot of the message this side sent. */
+async function proofFor(secrets: Secrets, blobs: Blobs, found: readonly Match[]): Promise<string | null> {
+  if (found.length === 0) return null;
+  const { role, space } = secrets.reveal;
+  const side = role === "a" ? await readOffer(secrets.key, blobs.blob1) : await readAnswer(secrets, blobs);
+  return toBase64Url(prove(secretOf(secrets.reveal), pairsOf(role, space, found, side)));
 }
 
+function checkProof(role: Role, space: string, found: readonly Match[], side: Side, proof: unknown): void {
+  if (found.length > 0 && !verify(side.publicKey, pairsOf(role, space, found, side), readBytes(proof, 64)))
+    throw new Error(
+      "The other side's proof is wrong: the result doesn't follow from the list they sealed. Don't rely on it.",
+    );
+}
+
+/** Step 3, second half. Shares the overlap with a proof. */
+export async function createResult(secrets: Secrets, blobs: Blobs, found: readonly Match[]): Promise<string> {
+  const header = {
+    matches: found.map((m) => [m.id, m.a, m.b]),
+    proof: await proofFor(secrets, blobs, found),
+  };
+  return seal(secrets.key, await context(3, blobs), pack(header));
+}
+
+function readMatches(value: unknown, issues: readonly Issue[]): Match[] {
+  const slot = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < capOf(issues);
+  const rows = Array.isArray(value) ? value : [null];
+  const found = rows.map((row) => {
+    if (!Array.isArray(row) || !isPackage(row[0], issues) || !slot(row[1]) || !slot(row[2]))
+      throw new Error("The other side sent a result Checkmate can't read.");
+    return { id: row[0], a: row[1] as number, b: row[2] as number };
+  });
+  for (const part of ["id", "a", "b"] as const)
+    if (new Set(found.map((m) => m[part])).size !== found.length)
+      throw new Error("The other side sent the same package twice.");
+  return found.toSorted((x, y) => (x.id < y.id ? -1 : 1));
+}
+
+/** Reads the overlap and checks everything this side can check about it. */
 export async function readResult(secrets: Secrets, blobs: Blobs): Promise<Result> {
   const { header } = unpack(await open(secrets.key, await context(3, blobs), blobs.blob3 ?? ""));
-  const overlap = readList(header.overlap, secrets.issues).toSorted();
-  // The other side computed this list, so check the part I can: everything in it must be mine too.
-  const mine = new Set(secrets.reveal.packages);
-  if (!overlap.every((id) => mine.has(id)))
+  const found = readMatches(header.matches, secrets.issues);
+  const { role, space } = secrets.reveal;
+  const mine = arrange(secrets.reveal, capOf(secrets.issues));
+  if (!found.every((m) => mine[m[role]] === m.id))
     throw new Error("The result contains a package you never accepted. Don't rely on it.");
-  if (header.ranking === null) return { overlap, ranking: null };
-  const ranking = readList(header.ranking, secrets.issues);
-  if (!samePackages(overlap, ranking)) throw new Error("The ranking doesn't match the overlap.");
-  return { overlap, ranking };
+  const offer = await readOffer(secrets.key, blobs.blob1);
+  if (role === "b") checkProof("a", space, found, offer, header.proof);
+  const answer = await readAnswer(secrets, blobs);
+  const ranking = (side: Side, by: Role) =>
+    side.ranked ? found.toSorted((x, y) => x[by] - y[by]).map((m) => m.id) : null;
+  return { matches: found, rankings: { a: ranking(offer, "a"), b: ranking(answer, "b") } };
 }
 
-/** Step 4. The responder's ranking of the overlap. */
-export async function createRanks(
-  secrets: Secrets,
-  blobs: Blobs,
-  ranking: readonly PackageId[],
-): Promise<string> {
-  const { overlap } = await readResult(secrets, blobs);
-  if (!samePackages(overlap, ranking)) throw new Error("Rank every package in the overlap exactly once.");
-  return seal(secrets.key, await context(4, blobs), pack({ ranking }));
+/** Step 4. The responder's browser has checked the result and proves its own half. */
+export async function createConfirmation(secrets: Secrets, blobs: Blobs): Promise<string> {
+  const result = await readResult(secrets, blobs);
+  return seal(
+    secrets.key,
+    await context(4, blobs),
+    pack({ proof: await proofFor(secrets, blobs, result.matches) }),
+  );
 }
 
-export async function readRanks(secrets: Secrets, blobs: Blobs): Promise<PackageId[]> {
+export async function readConfirmation(secrets: Secrets, blobs: Blobs): Promise<void> {
   const { header } = unpack(await open(secrets.key, await context(4, blobs), blobs.blob4 ?? ""));
-  const ranking = readList(header.ranking, secrets.issues);
-  const { overlap } = await readResult(secrets, blobs);
-  if (!samePackages(overlap, ranking)) throw new Error("The ranking doesn't match the overlap.");
-  return ranking;
+  const { matches: found } = await readResult(secrets, blobs);
+  checkProof("b", secrets.reveal.space, found, await readAnswer(secrets, blobs), header.proof);
 }
 
-/** Everything both sides put on the receipt, read back from the encrypted messages. */
-export async function readFacts(secrets: Secrets, blobs: Blobs): Promise<Facts> {
-  const { nonce, space, commitment } = await readOffer(secrets.key, blobs.blob1);
-  const answer = await readAnswer(secrets.key, secrets.issues, blobs);
-  const own = await commitTo(secrets.reveal);
-  if (own !== (secrets.reveal.role === "a" ? commitment : answer.commitment))
-    throw new Error("The deal no longer holds the list this browser sealed. Don't rely on it.");
-  const { ranking } = await readResult(secrets, blobs);
-  if (!ranking) throw new Error("This deal was made without rankings, so it has no receipt.");
+/** Everything a receipt needs, read back from the encrypted messages. */
+export async function readFacts(secrets: Secrets, blobs: Blobs) {
+  await readConfirmation(secrets, blobs);
+  const offer = await readOffer(secrets.key, blobs.blob1);
+  const answer = await readAnswer(secrets, blobs);
+  const result = await readResult(secrets, blobs);
   return {
     issues: secrets.issues,
-    nonce,
-    space,
-    commitments: { a: commitment, b: answer.commitment },
-    rankings: { a: ranking, b: await readRanks(secrets, blobs) },
+    nonce: offer.nonce,
+    space: offer.space,
+    commitments: { a: offer.commitment, b: answer.commitment },
+    overlap: result.matches.map((m) => m.id),
+    rankings: result.rankings,
     transcript: await sha256Hex([blobs.blob1, blobs.blob2, blobs.blob3, blobs.blob4].join("|")),
   };
 }

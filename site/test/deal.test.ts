@@ -1,19 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { fromBase64Url, hex, toBase64Url, utf8 } from "../src/deal/bytes.ts";
-import { commitTo, verifyReveal } from "../src/deal/commit.ts";
+import { fromBase64Url, hex, join, sha256Hex, toBase64Url, utf8 } from "../src/deal/bytes.ts";
 import { newKey, open, seal } from "../src/deal/crypto.ts";
+import { pack, SIZES, unpack } from "../src/deal/envelope.ts";
 import {
   createAnswer,
+  createConfirmation,
   createOffer,
-  createRanks,
   createResult,
   findOverlap,
+  readConfirmation,
   readOffer,
-  readRanks,
   readResult,
 } from "../src/deal/flow.ts";
-import { decoy, hashAndRaise, POINT_BYTES, raise, randomScalar } from "../src/deal/group.ts";
-import { blindSet, join, readPoints } from "../src/deal/psi.ts";
+import {
+  decoy,
+  hashAndRaise,
+  POINT_BYTES,
+  prove,
+  publicKey,
+  raise,
+  randomScalar,
+  verify,
+} from "../src/deal/group.ts";
+import { readPoints } from "../src/deal/psi.ts";
+import { arrange, commitTo, newSeed, type Reveal, sealList, verifyReveal } from "../src/deal/seal.ts";
 import {
   allPackages,
   capOf,
@@ -81,16 +91,31 @@ describe("group", () => {
     expect(() => raise(new Uint8Array(POINT_BYTES).fill(255), 5n)).toThrow(/valid point/);
   });
 
-  it("pads to a fixed size, so the number of points says nothing", async () => {
-    const one = await blindSet(["00.00"], "ctx", randomScalar(), 6);
-    const six = await blindSet(ALL.slice(0, 6), "ctx", randomScalar(), 6);
-    expect(one.points).toHaveLength(6);
-    expect(six.points).toHaveLength(6);
-    expect(one.order.filter(Boolean)).toEqual(["00.00"]);
+  it("proves one secret for many points, and nothing else passes", () => {
+    const secret = randomScalar();
+    const key = publicKey(secret);
+    const pairs = ["x", "y", "z"].map((m) => ({ message: utf8(m), point: hashAndRaise(utf8(m), secret) }));
+    const proof = prove(secret, pairs);
+    expect(verify(key, pairs, proof)).toBe(true);
+    const [x, y, z] = pairs as [(typeof pairs)[0], (typeof pairs)[0], (typeof pairs)[0]];
+    const other = randomScalar();
+    const wrong = { ...x, point: hashAndRaise(x.message, other) };
+    expect(verify(key, [wrong, y, z], proof)).toBe(false);
+    expect(verify(key, [wrong, y, z], prove(secret, [wrong, y, z]))).toBe(false);
+    expect(verify(key, [{ ...x, point: y.point }, { ...y, point: x.point }, z], proof)).toBe(false);
+    expect(verify(key, [x, y], proof)).toBe(false);
+    expect(verify(publicKey(other), pairs, proof)).toBe(false);
+    for (const at of [0, 31, 32, 63]) {
+      const bent = proof.slice();
+      bent[at] = (bent[at] as number) ^ 1;
+      expect(verify(key, pairs, bent)).toBe(false);
+    }
+    expect(verify(key, pairs, new Uint8Array(64).fill(255))).toBe(false);
+    expect(verify(key, [], proof)).toBe(false);
   });
 
   it("refuses more points than the cap, and repeated points", () => {
-    const points = Array.from({ length: 7 }, decoy);
+    const points = Array.from({ length: 7 }, (_, i) => decoy(utf8(`${i}`)));
     expect(() => readPoints(join(points, POINT_BYTES), 6)).toThrow(/40% limit/);
     const repeated = [...points.slice(0, 5), points[0] as Uint8Array];
     expect(() => readPoints(join(repeated, POINT_BYTES), 6)).toThrow(/repeated/);
@@ -111,11 +136,96 @@ describe("encryption", () => {
   });
 });
 
+const reveal = (over: Partial<Reveal> = {}): Reveal => ({
+  role: "a",
+  space: "s",
+  ranked: true,
+  packages: ["01.01", "00.00", "04.02"],
+  seed: newSeed(),
+  ...over,
+});
+
+describe("sealed lists", () => {
+  it("have a fixed size, keep the order, and place packages at random", () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const slots = arrange(reveal(), 6);
+      expect(slots).toHaveLength(6);
+      expect(slots.filter(Boolean)).toEqual(["01.01", "00.00", "04.02"]);
+      seen.add(slots.map((s) => (s ? 1 : 0)).join(""));
+    }
+    // All 20 ways to place 3 packages in 6 slots turn up.
+    expect(seen.size).toBe(20);
+  });
+
+  it("shuffle a list without a ranking", () => {
+    const orders = new Set(
+      Array.from({ length: 100 }, () =>
+        arrange(reveal({ ranked: false }), 6)
+          .filter(Boolean)
+          .join(),
+      ),
+    );
+    expect(orders.size).toBe(6);
+  });
+
+  it("rebuild exactly from the seed, and from nothing else", async () => {
+    const original = reveal();
+    const sealed = await sealList(original, 6);
+    expect(sealed.points).toHaveLength(6);
+    expect(new Set(sealed.points.map(hex)).size).toBe(6);
+    const commitment = await commitTo("a", "s", true, sealed);
+    expect(await verifyReveal(original, commitment, 6)).toBe(true);
+    for (const change of [
+      { packages: ["00.00", "01.01", "04.02"] },
+      { packages: ["01.01", "00.00"] },
+      { ranked: false },
+      { role: "b" as const },
+      { space: "t" },
+      { seed: newSeed() },
+    ])
+      expect(await verifyReveal({ ...original, ...change }, commitment, 6)).toBe(false);
+  });
+});
+
+describe("envelopes", () => {
+  it("round-trip, and only come in a few sizes", () => {
+    for (const n of [0, 1, 4000, 5000, 70_000]) {
+      const body = new Uint8Array(n).fill(7);
+      const packed = pack({ n }, body);
+      expect(SIZES).toContain(packed.length);
+      expect(unpack(packed)).toEqual({ header: { n }, body });
+    }
+    expect(() => pack({}, new Uint8Array(80_000))).toThrow(/too large/);
+    expect(() => unpack(new Uint8Array(4))).toThrow(/can't read/);
+    expect(() => unpack(new Uint8Array(20).fill(255))).toThrow(/can't read/);
+  });
+
+  it("fit the relay's limit after encryption", () => {
+    expect(Math.ceil(((SIZES.at(-1) as number) + 28) * 4) / 3).toBeLessThanOrEqual(96 * 1024);
+    // The largest message: tags and points for the largest space.
+    expect(Math.floor(0.4 * MAX_PACKAGES) * (32 + 10) + 200).toBeLessThan(SIZES.at(-1) as number);
+  });
+});
+
+const pick = (packages: string[], ranked = true) => ({ packages, ranked });
+
 async function run(a: string[], b: string[]) {
-  const offer = await createOffer(ISSUES, a);
-  const answer = await createAnswer(offer.secrets.key, offer.blob1, b);
+  const offer = await createOffer(ISSUES, pick(a));
+  const answer = await createAnswer(offer.secrets.key, offer.blob1, pick(b));
   const blobs = { blob1: offer.blob1, blob2: answer.blob2 };
-  return { offer, answer, blobs, overlap: await findOverlap(offer.secrets, blobs) };
+  return { offer, answer, blobs, found: await findOverlap(offer.secrets, blobs) };
+}
+
+/** What a modified client could send: any header, sealed correctly for its step. */
+async function forge(
+  key: string,
+  step: number,
+  blobs: { blob1: string; blob2?: string; blob3?: string },
+  header: unknown,
+) {
+  const before = [blobs.blob1, blobs.blob2, blobs.blob3].slice(0, step - 1).join("|");
+  return seal(key, `checkmate-deal-v2|step ${step}|${await sha256Hex(before)}`, pack(header));
 }
 
 describe("a whole deal", () => {
@@ -129,46 +239,120 @@ describe("a whole deal", () => {
     [["03.01"], ["03.01"], ["03.01"]],
     [ALL.slice(0, 6), ALL.slice(3, 9), ALL.slice(3, 6)],
   ])("intersects %j and %j", async (a, b, expected) => {
-    expect((await run(a, b)).overlap).toEqual(expected);
+    expect((await run(a, b)).found.map((m) => m.id)).toEqual(expected);
   });
 
   it("enforces the cap in both clients", async () => {
-    await expect(createOffer(ISSUES, ALL.slice(0, 7))).rejects.toThrow(/up to 6/);
-    const { blob1, secrets } = await createOffer(ISSUES, ALL.slice(0, 6));
-    await expect(createAnswer(secrets.key, blob1, ALL.slice(0, 7))).rejects.toThrow(/up to 6/);
-    await expect(createAnswer(secrets.key, blob1, [])).rejects.toThrow(/at least one/);
+    await expect(createOffer(ISSUES, pick(ALL.slice(0, 7)))).rejects.toThrow(/up to 6/);
+    const { blob1, secrets } = await createOffer(ISSUES, pick(ALL.slice(0, 6)));
+    await expect(createAnswer(secrets.key, blob1, pick(ALL.slice(0, 7)))).rejects.toThrow(/up to 6/);
+    await expect(createAnswer(secrets.key, blob1, pick([]))).rejects.toThrow(/at least one/);
   });
 
-  it("carries the result and both rankings, and checks them", async () => {
-    const { offer, answer, blobs, overlap } = await run(["00.00", "01.01", "02.02"], ["01.01", "02.02"]);
-    const blob3 = await createResult(offer.secrets, blobs, overlap, ["02.02", "01.01"]);
-    const three = { ...blobs, blob3 };
-    expect(await readResult(answer.secrets, three)).toEqual({ overlap, ranking: ["02.02", "01.01"] });
-    const blob4 = await createRanks(answer.secrets, three, ["01.01", "02.02"]);
-    expect(await readRanks(offer.secrets, { ...three, blob4 })).toEqual(["01.01", "02.02"]);
-    await expect(createRanks(answer.secrets, three, ["01.01"])).rejects.toThrow(/exactly once/);
+  it("gives both sides the overlap and the rankings sealed at the start", async () => {
+    const { offer, answer, blobs, found } = await run(
+      ["02.02", "00.00", "01.01"],
+      ["01.01", "03.00", "02.02"],
+    );
+    const three = { ...blobs, blob3: await createResult(offer.secrets, blobs, found) };
+    const expected = { a: ["02.02", "01.01"], b: ["01.01", "02.02"] };
+    expect((await readResult(answer.secrets, three)).rankings).toEqual(expected);
+    expect((await readResult(offer.secrets, three)).rankings).toEqual(expected);
+    const four = { ...three, blob4: await createConfirmation(answer.secrets, three) };
+    await expect(readConfirmation(offer.secrets, four)).resolves.toBeUndefined();
     // A relay that swaps an earlier message breaks every later one.
     const swapped = {
       ...three,
-      blob2: (await createAnswer(offer.secrets.key, offer.blob1, ["01.01"])).blob2,
+      blob2: (await createAnswer(offer.secrets.key, offer.blob1, pick(["01.01"]))).blob2,
     };
     await expect(readResult(answer.secrets, swapped)).rejects.toThrow(/changed on the way/);
   });
 
-  it("notices a result with a package the responder never accepted", async () => {
-    const { offer, answer, blobs } = await run(["00.00", "01.01"], ["01.01"]);
-    const blob3 = await createResult(offer.secrets, blobs, ["00.00", "01.01"], null);
-    await expect(readResult(answer.secrets, { ...blobs, blob3 })).rejects.toThrow(/never accepted/);
+  it("says so when a side has no preference", async () => {
+    const offer = await createOffer(ISSUES, pick(["00.00", "01.01"], false));
+    const answer = await createAnswer(offer.secrets.key, offer.blob1, pick(["01.01", "00.00"]));
+    const two = { blob1: offer.blob1, blob2: answer.blob2 };
+    const three = {
+      ...two,
+      blob3: await createResult(offer.secrets, two, await findOverlap(offer.secrets, two)),
+    };
+    expect((await readResult(answer.secrets, three)).rankings).toEqual({ a: null, b: ["01.01", "00.00"] });
   });
 
-  it("fits the largest space into the relay's limit", () => {
-    const cap = Math.floor(0.4 * MAX_PACKAGES);
-    const labels = 4 * (60 + 12 * 60) * 3;
-    expect(((cap * (32 + 10) + 400 + 28) * 4) / 3).toBeLessThan(96 * 1024);
-    expect(((cap * 32 + labels + 400 + 28) * 4) / 3).toBeLessThan(96 * 1024);
+  describe("with a modified client on the other side", () => {
+    it("notices a package the responder never accepted", async () => {
+      const { offer, answer, blobs, found } = await run(["00.00", "01.01"], ["01.01"]);
+      const a = arrange(offer.secrets.reveal, 6).indexOf("00.00");
+      const b = ((found[0]?.b ?? 0) + 1) % 6;
+      const blob3 = await createResult(offer.secrets, blobs, [...found, { id: "00.00", a, b }]);
+      await expect(readResult(answer.secrets, { ...blobs, blob3 })).rejects.toThrow(/never accepted/);
+    });
+
+    it("notices an opener who changes their ranking after seeing the overlap", async () => {
+      const { offer, answer, blobs, found } = await run(["01.01", "02.02"], ["01.01", "02.02"]);
+      const [x, y] = found as [(typeof found)[0], (typeof found)[0]];
+      const swapped = [
+        { ...x, a: y.a },
+        { ...y, a: x.a },
+      ];
+      const blob3 = await createResult(offer.secrets, blobs, swapped);
+      await expect(readResult(answer.secrets, { ...blobs, blob3 })).rejects.toThrow(/proof is wrong/);
+    });
+
+    it("notices a missing or borrowed proof on either side", async () => {
+      const { offer, answer, blobs, found } = await run(["01.01", "02.02"], ["01.01", "02.02"]);
+      const { key } = offer.secrets;
+      const rows = found.map((m) => [m.id, m.a, m.b]);
+      for (const proof of [null, "", "AAAA", toBase64Url(new Uint8Array(64))]) {
+        const blob3 = await forge(key, 3, blobs, { matches: rows, proof });
+        await expect(readResult(answer.secrets, { ...blobs, blob3 })).rejects.toThrow(
+          /proof is wrong|incomplete/,
+        );
+      }
+      const three = { ...blobs, blob3: await createResult(offer.secrets, blobs, found) };
+      const { header } = unpack(
+        await open(
+          key,
+          `checkmate-deal-v2|step 3|${await sha256Hex(`${blobs.blob1}|${blobs.blob2}`)}`,
+          three.blob3,
+        ),
+      );
+      const blob4 = await forge(key, 4, three, { proof: header.proof });
+      await expect(readConfirmation(offer.secrets, { ...three, blob4 })).rejects.toThrow(/proof is wrong/);
+    });
+
+    it.each([
+      ["no list", { matches: "x" }],
+      ["a bad package", { matches: [["99.99", 0, 0]] }],
+      ["a slot out of range", { matches: [["01.01", 0, 6]] }],
+      ["a fraction", { matches: [["01.01", 0.5, 0]] }],
+      [
+        "the same package twice",
+        {
+          matches: [
+            ["01.01", 0, 0],
+            ["01.01", 1, 1],
+          ],
+        },
+      ],
+      [
+        "the same slot twice",
+        {
+          matches: [
+            ["01.01", 0, 0],
+            ["02.02", 0, 1],
+          ],
+        },
+      ],
+      ["nothing", {}],
+    ])("refuses a result with %s", async (_, header) => {
+      const { offer, answer, blobs } = await run(["01.01"], ["01.01"]);
+      const blob3 = await forge(offer.secrets.key, 3, blobs, header);
+      await expect(readResult(answer.secrets, { ...blobs, blob3 })).rejects.toThrow(/can't read|twice/);
+    });
   });
 
-  it("never shows packages or issue names outside the encryption", async () => {
+  it("never shows packages or issue names outside the encryption, and hides how many were ticked", async () => {
     const { blobs, offer } = await run(["00.00"], ["00.00"]);
     const wire = [blobs.blob1, blobs.blob2]
       .flatMap((b) => [b, Buffer.from(b, "base64url").toString("latin1")])
@@ -176,16 +360,7 @@ describe("a whole deal", () => {
     for (const secret of ["00.00", "Deposit", "tenant", offer.secrets.key])
       expect(wire).not.toContain(secret);
     expect((await readOffer(offer.secrets.key, blobs.blob1)).issues).toEqual(ISSUES);
-  });
-});
-
-describe("commitments", () => {
-  it("verify with the right salt and set only", async () => {
-    const reveal = { role: "a" as const, space: "s", packages: ["01.01", "00.00"], salt: "abc" };
-    const commitment = await commitTo(reveal);
-    expect(await verifyReveal({ ...reveal, packages: ["00.00", "01.01"] }, commitment)).toBe(true);
-    expect(await verifyReveal({ ...reveal, packages: ["00.00"] }, commitment)).toBe(false);
-    expect(await verifyReveal({ ...reveal, salt: "abd" }, commitment)).toBe(false);
-    expect(await verifyReveal({ ...reveal, role: "b" }, commitment)).toBe(false);
+    const full = await createOffer(ISSUES, pick(ALL.slice(0, 6)));
+    expect(full.blob1).toHaveLength(blobs.blob1.length);
   });
 });

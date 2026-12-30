@@ -17,17 +17,18 @@ export async function sha256(data: string | Uint8Array<ArrayBuffer>): Promise<Ui
 }
 export const sha256Hex = async (text: string) => hex(await sha256(text));
 
-/** Fisher–Yates with unbiased random numbers from the system generator. */
-export function shuffle<T>(items: readonly T[]): T[] {
-  const out = [...items];
-  const word = new Uint32Array(1);
-  for (let i = out.length - 1; i > 0; i--) {
-    const range = i + 1;
-    const limit = Math.floor(2 ** 32 / range) * range;
-    do crypto.getRandomValues(word);
-    while ((word[0] as number) >= limit);
-    const j = (word[0] as number) % range;
-    [out[i], out[j]] = [out[j] as T, out[i] as T];
+/** Glues parts together. With `size`, every part must have exactly that length. */
+export function join(parts: readonly Uint8Array[], size?: number): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    if (size !== undefined && part.length !== size) throw new Error("A part has the wrong length.");
+    out.set(part, at);
+    at += part.length;
   }
   return out;
+}
+
+export function split(bytes: Uint8Array, size: number): Uint8Array[] {
+  return Array.from({ length: bytes.length / size }, (_, i) => bytes.slice(i * size, (i + 1) * size));
 }

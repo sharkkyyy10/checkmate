@@ -8,14 +8,18 @@ const WEIGHTS = [
   ["4", "A lot"],
 ] as const;
 
-/** Orders the overlap: a quick sort by preference, then fine-tuning by hand. */
+/** Long lists are still sorted in full, but only the top is worth moving by hand. */
+const SHOWN = 100;
+
+/** Orders what someone accepts: a quick sort by preference, then fine-tuning by hand. */
 export function ranker(
-  overlap: readonly PackageId[],
+  accepted: readonly PackageId[],
   issues: readonly Issue[],
+  action: string,
   done: (ranking: PackageId[]) => void,
   skip?: () => void,
 ): HTMLElement {
-  let order = [...overlap];
+  let order = [...accepted];
   const list = h("ol", { class: "packages ranking", attrs: { "aria-label": "Your ranking, best first" } });
   const status = h("p", { class: "sr", attrs: { role: "status" } });
 
@@ -42,26 +46,28 @@ export function ranker(
     );
   const draw = () =>
     list.replaceChildren(
-      ...order.map((id) =>
-        h(
-          "li",
-          {},
+      ...order
+        .slice(0, SHOWN)
+        .map((id) =>
           h(
-            "div",
+            "li",
             {},
-            h("span", {}, describePackage(id, issues)),
-            h("span", {}, arrow(id, -1), arrow(id, 1)),
+            h(
+              "div",
+              {},
+              h("span", {}, describePackage(id, issues)),
+              h("span", {}, arrow(id, -1), arrow(id, 1)),
+            ),
           ),
         ),
-      ),
     );
 
-  // Only issues that still differ inside the overlap are worth asking about.
+  // Only issues with more than one acceptable value are worth asking about.
   const questions = issues.map((issue, i) => {
-    const open = [...new Set(overlap.map((id) => toIndices(id)[i] as number))].toSorted((x, y) => x - y);
+    const open = [...new Set(accepted.map((id) => toIndices(id)[i] as number))].toSorted((x, y) => x - y);
     if (open.length < 2) return null;
     const sort = () => {
-      order = rankBy(overlap, issues, preferences());
+      order = rankBy(accepted, issues, preferences());
       draw();
     };
     const best = h(
@@ -105,20 +111,26 @@ export function ranker(
         },
       },
     },
-    h("h2", {}, `You both accept ${overlap.length} packages`),
+    h("h2", {}, "Which do you like best?"),
     h(
       "p",
       {},
-      "Put the ones you like best at the top. The fair pick is the package that does best for whoever likes it less.",
+      "Best at the top. If you both do this, Checkmate proposes the package that does best for whoever likes it less. Your order is sealed now, before anyone sees the overlap.",
     ),
     ...questions.map((q) => q?.root ?? "").filter((node) => node !== ""),
     list,
+    accepted.length > SHOWN &&
+      h(
+        "p",
+        { class: "note" },
+        `These are your top ${SHOWN} of ${accepted.length}. The rest follow in the same order.`,
+      ),
     status,
     h(
       "div",
       { class: "row" },
-      h("button", { type: "submit", class: "primary" }, "Seal my ranking"),
-      skip && h("button", { type: "button", on: { click: skip } }, "Skip and propose the middle one"),
+      h("button", { type: "submit", class: "primary" }, action),
+      skip && h("button", { type: "button", on: { click: skip } }, "I have no preference"),
     ),
   );
 }
